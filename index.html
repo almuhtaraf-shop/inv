@@ -1,0 +1,108 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>فاتورة</title>
+<style>
+@page{size:A4;margin:9mm}
+html,body{background:#fff}
+body{font-family:Tahoma,Arial,sans-serif;padding:2px 22px 10px;color:#172638;max-width:820px;margin:0 auto}
+h1{text-align:center;margin:0 0 2px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+td,th{border:1px solid #ccc;padding:5px 8px;text-align:right}
+.sum{margin-top:10px;font-size:17.5px}
+.sum p{margin:3px 0}
+.sum h2{margin:5px 0}
+.msg{font-family:Tahoma,Arial,sans-serif;text-align:center;padding:60px 20px;color:#445;line-height:2}
+.msg b{color:#14243a}
+@media (max-width:520px){body{padding:6px 10px 16px}}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">جاري تحميل الفاتورة…</div></div>
+
+<script>
+var DEF={phones:'50613383 - 97499780',whatsapp:'50246794',address:'الفروانية - ق1 - بلوك 72 - مجمع سنو هايبر - محل 38 - الدور الأرضي',email:'almhtarf010@gmail.com',mapLink:'https://www.google.com/maps/search/?api=1&query=29.284319%2C47.960815'};
+var SET=DEF;
+var B64U='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function unb64u(s){var out=[],acc=0,n=0;for(var i=0;i<s.length;i++){var v=B64U.indexOf(s.charAt(i));if(v<0)continue;acc=(acc<<6)|v;n+=6;if(n>=8){n-=8;out.push((acc>>n)&255)}}return out}
+function lzD(b){var out=[],bi=0,bit=0,total=b.length*8;function get(k){var v=0;for(var i=0;i<k;i++){var bv=(b[bi]>>(7-bit))&1;bit++;if(bit===8){bit=0;bi++}v=(v<<1)|bv}return v}
+while(true){if(bi*8+bit+1>total)break;var f=get(1);if(f===0){if(bi*8+bit+8>total)break;out.push(get(8))}else{if(bi*8+bit+16>total)break;var d=get(12)+1,l=get(4)+3,p=out.length-d;for(var k=0;k<l;k++)out.push(out[p+k])}}return out}
+function fromBytes(b){return new TextDecoder('utf-8').decode(new Uint8Array(b))}
+function fmt(n){return (Number(n)||0).toFixed(3)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tafqeet(amount){
+const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const tens=['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+const hundreds=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+function below100(n){if(n<20)return ones[n];let t=Math.floor(n/10),o=n%10;return o?ones[o]+' و'+tens[t]:tens[t]}
+function below1000(n){let h=Math.floor(n/100),r=n%100,s='';if(h)s=hundreds[h];if(r)s+=(s?' و':'')+below100(r);return s||'صفر'}
+function intWords(n){if(n<1000)return below1000(n);let th=Math.floor(n/1000),r=n%1000,s;if(th===1)s='ألف';else if(th===2)s='ألفان';else if(th<=10)s=below1000(th)+' آلاف';else s=below1000(th)+' ألفًا';if(r)s+=' و'+below1000(r);return s}
+function unit(n,one,two,few,many){if(n===1)return one+' واحد';if(n===2)return two;if(n>=3&&n<=10)return intWords(n)+' '+few;return intWords(n)+' '+many}
+let d=Math.floor(amount),f=Math.round((amount-d)*1000);
+if(f===1000){d++;f=0}
+let parts=[];
+if(d>0)parts.push(unit(d,'دينار كويتي','ديناران كويتيان','دنانير كويتية','دينارًا كويتيًا'));
+if(f>0)parts.push(unit(f,'فلس','فلسان','فلوس','فلسًا'));
+if(!parts.length)parts.push('صفر دينار كويتي');
+return 'فقط '+parts.join(' و')+' لا غير'}
+function schoolBlock(i){if(!i.school)return '';let o=i.school,bd=o.bind||0,per=o.pages*o.ppp+bd;return `<div style="margin-top:18px;border:1.5px solid #14243a;border-radius:6px;padding:12px 16px;font-size:14px;line-height:2"><div style="text-align:center;font-size:20px;font-weight:bold">${esc(i.customer)}</div><div style="text-align:center;font-weight:bold;margin-bottom:6px">${o.stage?esc(o.stage)+' - '+esc(o.subject||''):esc(o.title)}</div>المذكرة: ${esc(o.title)}<br>عدد النسخ: <b>${o.copies}</b> &nbsp;|&nbsp; عدد الصفحات: <b>${o.pages}</b> &nbsp;|&nbsp; سعر الصفحة: ${fmt(o.ppp)} د.ك<br>التغليف: <b>${fmt(bd)}</b> د.ك للنسخة &nbsp;|&nbsp; سعر النسخة شامل التغليف: ${fmt(per)} د.ك<br><b>سجل النسخ:</b> ${o.hist.map((h,k)=>(k?(h.qty>=0?'+':'')+h.qty:h.qty)+' ('+h.date+')').join(' ، ')} &nbsp;=&nbsp; <b>إجمالي النسخ: ${o.copies}</b></div>`}
+let scEdit=null;
+function qrURL(t){try{let q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(4,2)}catch(e){return ''}}
+function waLink(num){let d=String(num||'').replace(/[^0-9]/g,'');if(!d)return '';return 'https://wa.me/'+(d.startsWith('965')?d:'965'+d)}
+function qrBlock(url,cap){return url?`<div style="text-align:center;font-size:11px;color:#333"><img src="${url}" style="width:95px;height:95px;display:block;margin-bottom:5px">${cap}</div>`:''}
+
+/* ===== فاتورة على الموبايل: QR يفتح صفحة الفاتورة ===== */
+function contactLine(){var s=SET,parts=[];if(s.phones)parts.push('هاتف: '+esc(s.phones));if(s.address)parts.push('العنوان: '+esc(s.address));if(s.email)parts.push('البريد: '+esc(s.email));return parts.length?'<p style="text-align:center;color:#445;margin:4px 0">'+parts.join(' &nbsp;|&nbsp; ')+'</p>':''}
+function footerBar(){var s=SET,it=[];if(s.phones)it.push('☎ '+esc(s.phones));if(s.whatsapp)it.push('واتساب '+esc(s.whatsapp));if(s.email)it.push('✉ '+esc(s.email));return it.length?'<div style="margin-top:26px;background:#14243a;color:#fff;text-align:center;padding:10px 8px;border-radius:5px;font-size:12.5px;line-height:1.9">'+it.join(' &nbsp;|&nbsp; ')+'</div>':''}
+function decodeInvoice(){
+  var raw=(location.search||'')+'&'+(location.hash||'');
+  var m=raw.match(/[?&#]d=([^&#]+)/);
+  if(!m)return null;
+  var txt;
+  try{txt=fromBytes(lzD(unb64u(decodeURIComponent(m[1]))))}catch(e){return null}
+  var a=JSON.parse(txt);
+  var inv={no:a[0],date:'20'+a[1],customer:a[2]||'',phone:a[3]||'',
+    items:(a[4]||[]).map(function(x){return {name:x[0],qty:x[1],price:x[2]/1000,total:Math.round(x[1]*x[2])/1000}}),
+    discount:(a[5]||0)/1000,discType:a[6]?'p':'a',discVal:(a[7]||0)/1000,total:(a[8]||0)/1000,paid:(a[9]||0)/1000,
+    remaining:(a[10]||0)/1000,method:a[11]||'',notes:a[12]||'',by:a[13]||''};
+  var k=14;
+  if(a[14]&&typeof a[14]==='object'&&!Array.isArray(a[14])&&a[14].title!==undefined){inv.school=a[14];k=15}
+  if(typeof a[k]==='string'&&a[k].length){var p=a[k].split('\u0001');SET={phones:p[0]||'',address:p[1]||'',email:p[2]||'',whatsapp:p[3]||'',mapLink:p[4]||''}}
+  return inv;
+}
+function render(i){
+  
+  var html='<h1>المحترف لتصوير المستندات</h1>'+contactLine()+
+   '<p style="text-align:center">فاتورة مبيعات</p>'+
+   '<p>رقم الفاتورة: '+i.no+'　　التاريخ: '+i.date+'</p>'+
+   '<p>العميل: '+esc(i.customer)+'　　الهاتف: '+esc(i.phone||'-')+'</p>'+
+   '<table><tr><th>الخدمة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>'+
+   i.items.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+fmt(x.price)+'</td><td>'+fmt(x.total)+'</td></tr>'}).join('')+'</table>'+
+   schoolBlock(i)+
+   '<div class="sum"><p>الإجمالي قبل الخصم: '+fmt(i.items.reduce(function(a,x){return a+x.total},0))+' د.ك</p>'+
+   '<p>الخصم: '+(i.discType==='p'?i.discVal+'% = ':'')+fmt(i.discount)+' د.ك</p>'+
+   '<h2>الإجمالي: '+fmt(i.total)+' د.ك</h2>'+
+   '<p style="font-size:15px;margin-top:6px">الإجمالي بالحروف: '+tafqeet(i.total)+'</p>'+
+   '<p>المدفوع: '+fmt(i.paid)+' د.ك　 المتبقي: '+fmt(i.remaining)+' د.ك</p>'+
+   '<p>طريقة الدفع: '+esc(i.method)+'</p>'+
+   (i.by?'<p>الموظف: '+esc(i.by)+'</p>':'')+
+   '<p>ملاحظات: '+esc(i.notes||'-')+'</p></div>'+
+   '<p style="text-align:center;margin:14px 0 0">شكرًا لتعاملكم معنا</p>'+
+   '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;gap:20px">'+
+   '<div style="border:1.5px solid #14243a;border-radius:6px;width:42%;min-height:120px;padding:10px 14px;color:#14243a;font-weight:bold">التوقيع والختم</div>'+
+   '</div>'+
+   footerBar();
+  document.getElementById('root').innerHTML=html;
+  document.title='فاتورة '+(i.no||'');
+}
+try{
+  var inv=decodeInvoice();
+  if(!inv){document.getElementById('root').innerHTML='<div class="msg">مفيش فاتورة في اللينك ده.<br><b>امسح كود الفاتورة المطبوعة</b> تاني، أو اطلب من المحل يبعتلك اللينك.</div>'}
+  else render(inv);
+}catch(e){document.getElementById('root').innerHTML='<div class="msg">اللينك ناقص أو مش مقروء.<br><b>امسح كود الفاتورة المطبوعة</b> تاني.</div>'}
+</script>
+</body>
+</html>
