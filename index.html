@@ -57,12 +57,17 @@ function qrBlock(url,cap){return url?`<div style="text-align:center;font-size:11
 /* ===== فاتورة على الموبايل: QR يفتح صفحة الفاتورة ===== */
 function contactLine(){var s=SET,parts=[];if(s.phones)parts.push('هاتف: '+esc(s.phones));if(s.address)parts.push('العنوان: '+esc(s.address));if(s.email)parts.push('البريد: '+esc(s.email));return parts.length?'<p style="text-align:center;color:#445;margin:4px 0">'+parts.join(' &nbsp;|&nbsp; ')+'</p>':''}
 function footerBar(){var s=SET,it=[];if(s.phones)it.push('☎ '+esc(s.phones));if(s.whatsapp)it.push('واتساب '+esc(s.whatsapp));if(s.email)it.push('✉ '+esc(s.email));return it.length?'<div style="margin-top:26px;background:#14243a;color:#fff;text-align:center;padding:10px 8px;border-radius:5px;font-size:12.5px;line-height:1.9">'+it.join(' &nbsp;|&nbsp; ')+'</div>':''}
+function payloadFromUrl(){
+  var h=(location.hash||'').replace(/^#/,'');
+  if(h){h=h.replace(/^\//,'');if(h.indexOf('?d=')===0)h=h.slice(3);else if(h.indexOf('d=')===0)h=h.slice(2);if(h)return decodeURIComponent(h)}
+  var m=(location.search||'').match(/[?&]d=([^&#]+)/);
+  return m?decodeURIComponent(m[1]):null;
+}
 function decodeInvoice(){
-  var raw=(location.search||'')+'&'+(location.hash||'');
-  var m=raw.match(/[?&#]d=([^&#]+)/);
-  if(!m)return null;
+  var raw=payloadFromUrl();
+  if(!raw)return null;
   var txt;
-  try{txt=fromBytes(lzD(unb64u(decodeURIComponent(m[1]))))}catch(e){return null}
+  try{txt=fromBytes(lzD(unb64u(raw)))}catch(e){return null}
   var a=JSON.parse(txt);
   var inv={no:a[0],date:'20'+a[1],customer:a[2]||'',phone:a[3]||'',
     items:(a[4]||[]).map(function(x){return {name:x[0],qty:x[1],price:x[2]/1000,total:Math.round(x[1]*x[2])/1000}}),
