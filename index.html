@@ -17,7 +17,7 @@ td,th{border:1px solid #ccc;padding:3px 7px;text-align:right}
 .sum h2{margin:3px 0;font-size:19px}
 .msg{font-family:Tahoma,Arial,sans-serif;text-align:center;padding:60px 20px;color:#445;line-height:2}
 .msg b{color:#14243a}
-@media (max-width:520px){body{padding:4px 10px 10px}.sigboxes{width:100%!important}}
+@media (max-width:520px){body{padding:4px 10px 10px}}
 </style>
 </head>
 <body>
@@ -55,7 +55,7 @@ function schoolBlock(i){if(!i.school)return '';let o=i.school,bd=o.bind||0,per=o
 let scEdit=null;
 function qrURL(t){try{let q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(4,2)}catch(e){return ''}}
 function waLink(num){let d=String(num||'').replace(/[^0-9]/g,'');if(!d)return '';return 'https://wa.me/'+(d.startsWith('965')?d:'965'+d)}
-function qrBlock(url,cap){return url?`<div style="text-align:center;font-size:11px;color:#333"><img src="${url}" style="width:95px;height:95px;display:block;margin-bottom:5px">${cap}</div>`:''}
+function qrBlock(url,cap){return url?`<div style="text-align:center;font-size:9.5px;color:#333;line-height:1.25"><img src="${url}" style="width:70px;height:70px;display:block;margin:0 auto 2px">${cap}</div>`:''}
 
 /* ===== فاتورة على الموبايل: QR يفتح صفحة الفاتورة ===== */
 function contactLine(){var s=SET,parts=[];if(s.address)parts.push('العنوان: '+esc(s.address));return parts.length?'<p style="text-align:center;color:#445;margin:4px 0">'+parts.join(' &nbsp;|&nbsp; ')+'</p>':''}
@@ -83,8 +83,12 @@ function decodeInvoice(){
 }
 function render(i){
   var wl=waLink(SET.whatsapp),waQR=wl?qrURL(wl):'',mapQR=SET.mapLink?qrURL(SET.mapLink):'';
-  var html='<h1>المحترف لتصوير المستندات</h1>'+contactLine()+
-   '<p style="text-align:center">فاتورة مبيعات</p>'+
+  var invQR=qrURL(location.origin+location.pathname+location.hash);
+  var html='<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'+
+   '<div style="flex:0 0 auto">'+qrBlock(invQR,'امسح لفتح<br>الفاتورة')+'</div>'+
+   '<div style="flex:1 1 auto;min-width:0"><h1 style="margin:0 0 1px">المحترف لتصوير المستندات</h1>'+contactLine()+'<p style="text-align:center;margin:2px 0">فاتورة مبيعات</p></div>'+
+   '<div style="flex:0 0 auto;display:flex;gap:8px">'+qrBlock(mapQR,'امسح للموقع<br>على الخريطة')+qrBlock(waQR,'امسح للتواصل<br>واتساب')+'</div>'+
+   '</div>'+
    '<p>رقم الفاتورة: '+i.no+'　　التاريخ: '+i.date+'</p>'+
    '<p>العميل: '+esc(i.customer)+'　　الهاتف: '+esc(i.phone||'-')+'</p>'+
    '<table><tr><th>الخدمة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>'+
@@ -98,13 +102,11 @@ function render(i){
    '<p>طريقة الدفع: '+esc(i.method)+'</p>'+
    (i.by?'<p>الموظف: '+esc(i.by)+'</p>':'')+
    '<p>ملاحظات: '+esc(i.notes||'-')+'</p></div>'+
-      '<p style="text-align:center;margin:8px 0 0">شكرًا لتعاملكم معنا</p>'+
-   '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px;gap:16px;flex-wrap:wrap">'+
-   '<div class="sigboxes" style="display:flex;gap:12px;width:44%">'+
-   '<div style="border:1.5px solid #14243a;border-radius:6px;width:46%;min-height:88px;padding:4px 8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#14243a">'+'<img src="'+SIG+'" alt="التوقيع" style="max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain;display:block">'+'<div style="font-size:12.5px;color:#14243a;font-weight:bold;margin-top:4px">التوقيع</div></div>'+
-   '<div style="border:1.5px solid #14243a;border-radius:6px;width:46%;min-height:88px;padding:4px 8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#14243a">'+'<img src="'+STAMP+'" alt="الختم" style="max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain;display:block">'+'<div style="font-size:12.5px;color:#14243a;font-weight:bold;margin-top:4px">الختم</div></div>'+
+      '<p style="text-align:center;margin:10px 0 0">شكرًا لتعاملكم معنا</p>'+
+   '<div style="display:flex;justify-content:flex-start;gap:26px;margin-top:6px">'+
+   '<div style="width:44%;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 8px">'+'<img src="'+SIG+'" alt="التوقيع" style="max-width:100%;max-height:62px">'+'<div style="font-size:12.5px;color:#14243a;font-weight:bold;margin-top:4px">التوقيع</div></div>'+
+   '<div style="width:44%;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 8px">'+'<img src="'+STAMP+'" alt="الختم" style="max-width:100%;max-height:62px">'+'<div style="font-size:12.5px;color:#14243a;font-weight:bold;margin-top:4px">الختم</div></div>'+
    '</div>'+
-   '<div style="display:flex;gap:22px;align-items:flex-start">'+qrBlock(mapQR,'امسح للموقع<br>على الخريطة')+qrBlock(waQR,'امسح للتواصل<br>واتساب')+'</div></div>'+
    footerBar();
   document.getElementById('root').innerHTML=html;
   document.title='فاتورة '+(i.no||'');
