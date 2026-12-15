@@ -83,8 +83,7 @@ var TP_PAGES=[
  {id:'ahlam',n:'أحلام',d:'الروضة',s:'السفر',stages:TP_KG,subs:['عربي','إنجليزي']},
  {id:'faten',n:'فاتن',d:'كل المواد',s:'السفر',stages:TP_G6}
 ];
-var TP_SCI=false; /* العلوم — مستني رد المستخدم، خليها true عشان الصف يظهر */
-var TP_SAFAR_SUBS=['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','الاجتماعيات'].concat(TP_SCI?['العلوم']:[]);
+var TP_SAFAR_SUBS=['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'];
 TP_PAGES.forEach(function(p){
  if(p.subsBy){p.stages.forEach(function(st){p.subsBy[st]=TP_SAFAR_SUBS.slice()})}
 });
