@@ -100,6 +100,12 @@ function tpPageOf(name){
  return null;
 }
 function tpSubOf(s){var n=tpNorm(s);if(!n)return '';if(/عرب/.test(n))return 'عربي';if(/انجل|انجليز|english/.test(n))return 'إنجليزي';return ''}
+function tpSubMatch(raw,list){
+ var n=tpCore(raw);if(!n)return '';
+ var best='',bl=0;
+ (list||[]).forEach(function(l){var c=tpCore(l);if(c&&(n===c||n.indexOf(c)>=0)&&c.length>bl){best=l;bl=c.length}});
+ return best;
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function tpMoneyFmt(v){return (Math.round((Number(v)||0)*1000)/1000).toFixed(3)+' د.ك'}
 function tpM(v){return v?tpMoneyFmt(v):'—'}
@@ -119,17 +125,29 @@ var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL
  if(m==='2'||t==='لبنى')TP_MGR_NAME='لبنى';
  if(!TP_MGR&&t)TP_PAGE=tpPageOf(t)||{id:'x'+tpNorm(t),n:t,d:(q.get('d')||'').trim(),s:(q.get('s')||'').trim(),stages:TP_G5};
 })();
-function tpPageRows(p){var out=[];p.stages.forEach(function(st){(p.subs||['']).forEach(function(sb){out.push({st:st,sb:sb})})});return out}
+function tpSubsForStage(p,st){
+ if(p.subsBy&&p.subsBy[st])return p.subsBy[st];
+ if(p.subs)return p.subs;
+ return [''];
+}
+function tpSubsOfPage(p){
+ var out=[];
+ p.stages.forEach(function(st){tpSubsForStage(p,st).forEach(function(sb){if(sb&&out.indexOf(sb)<0)out.push(sb)})});
+ return out;
+}
+function tpHasSubs(p){return tpSubsOfPage(p).length>0}
+function tpPageRows(p){var out=[];p.stages.forEach(function(st){tpSubsForStage(p,st).forEach(function(sb){out.push({st:st,sb:sb})})});return out}
 function tpEntries(){
  var out=[];
  TP_ALL.forEach(function(r){
   var p=tpPageOf(r.teacher);if(!p)return;
   var st=tpStageOf(r.grade,p.stages);if(!st)return;
-  var subj=p.subs?(tpSubOf(r.subj)||''):(p.d||'');
-  if(p.subs&&!subj)return;
+  var hasSubs=tpHasSubs(p);
+  var subj=hasSubs?(tpSubMatch(r.subj,tpSubsOfPage(p))||tpNorm(r.subj)):(p.d||'');
+  if(hasSubs&&!subj)return;
   var q=tpNum(r.qty),pg=tpNum(r.pg),pkg=!!r.pkg;
   var amt=Math.round((q*pg*TP_RATE+(pkg?q*TP_PKG:0))*1000)/1000;
-  out.push({p:p,st:st,subj:subj,sb:(p.subs?subj:''),q:q,pg:pg,ts:r.ts||'',amt:amt,pkg:pkg});
+  out.push({p:p,st:st,subj:subj,sb:(hasSubs?subj:''),q:q,pg:pg,ts:r.ts||'',amt:amt,pkg:pkg});
  });
  return out;
 }
@@ -200,7 +218,8 @@ function tpMgrSubjects(){
  var set={},out=[];
  TP_PAGES.forEach(function(p){
   if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
-  if(p.subs)p.subs.forEach(function(sb){if(!set[sb]){set[sb]=1;out.push(sb)}});
+  var ps=tpSubsOfPage(p);
+  if(ps.length)ps.forEach(function(sb){if(!set[sb]){set[sb]=1;out.push(sb)}});
   else if(p.d&&!set[p.d]){set[p.d]=1;out.push(p.d)}
  });
  TP_ENT.forEach(function(e){
@@ -214,8 +233,9 @@ function tpMgrRows(){
  TP_PAGES.forEach(function(p){
   if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
   if(TP_SUBJ){
-   if(p.subs&&p.subs.indexOf(TP_SUBJ)<0)return;
-   if(!p.subs&&p.d!==TP_SUBJ)return;
+   var ps=tpSubsOfPage(p);
+   if(ps.length&&ps.indexOf(TP_SUBJ)<0)return;
+   if(!ps.length&&p.d!==TP_SUBJ)return;
   }
   tpPageRows(p).forEach(function(r){
    var k=tpRowKey(r.st,r.sb);
@@ -283,7 +303,7 @@ function tpMgrTable(){
   var rowsHtml='';
   TP_PAGES.forEach(function(p){
    if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
-   if(TP_SUBJ&&p.d!==TP_SUBJ&&!(p.subs&&p.subs.indexOf(TP_SUBJ)>=0))return;
+   if(TP_SUBJ&&p.d!==TP_SUBJ&&!(tpSubsOfPage(p).indexOf(TP_SUBJ)>=0))return;
    var mine=sel.filter(function(e){return e.p===p});if(!mine.length)return;
    var q=0;mine.forEach(function(e){q+=e.q});
    rowsHtml+='<tr><td style="text-align:right;padding-right:10px">أ. '+esc(p.n)+' <span style="font-size:11px;color:#8a99ad">'+esc(p.s)+'</span></td><td><b>'+q+'</b></td><td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(tpMoney(mine))+'</td></tr>';
