@@ -42,7 +42,8 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
 </div>
 <div class="wrap">
   <div class="err" id="err"></div>
-  <div class="card">
+  <div id="depts" style="display:none;margin-bottom:10px"></div>
+  <div class="card" id="tblCard">
     <table>
       <thead><tr><th style="width:34%">المرحلة</th><th style="width:33%">المطلوب تصويره</th><th style="width:33%">الإجمالي الذي تم تصويره</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -53,7 +54,7 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
     </div>
   </div>
   <button class="btn" id="send" disabled>إرسال الطلب على واتساب</button>
-  <p class="note">اكتب عدد النسخ المطلوبة جنب كل مرحلة، وبعدها اضغط إرسال. الطلب يروح للمحل على واتساب.</p>
+  <p class="note" id="hint">اكتب عدد النسخ المطلوبة جنب كل مرحلة، وبعدها اضغط إرسال. الطلب يروح للمحل على واتساب.</p>
   <div class="upd" id="upd"></div>
   <div class="foot">almuhtaraf-shop.github.io</div>
 </div>
@@ -66,11 +67,45 @@ function tpNorm(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,
 function tpCore(s){return tpNorm(s).replace(/^ال/,'')}
 function tpStageOf(s){var n=tpCore(s),best='',bl=0;TP_STAGES.forEach(function(st){var c=tpCore(st);if(n.indexOf(c)>=0&&c.length>bl){best=st;bl=c.length}});return best}
 function tpTeacher(){var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim();if(!t)return null;var n=tpNorm(t),hit=null;TP_TEACHERS.forEach(function(x){if(hit)return;var xn=tpNorm(x.n);if(xn===n||n.indexOf(xn)>=0||xn.indexOf(n)>=0)hit=x});return hit||{n:t,d:(q.get('d')||'').trim()}}
-var TP_ME=tpTeacher();
+var TP_MGR=false,TP_ALL=[],TP_SEL=-1;
+(function(){var q=new URLSearchParams(location.search);TP_MGR=(q.get('m')==='1')||((q.get('t')||'').trim()==='رضا')})();
+var TP_ME=TP_MGR?null:tpTeacher();
 (function(){
  var who=document.getElementById('who');
- if(TP_ME){who.innerHTML='أ. '+esc(TP_ME.n)+(TP_ME.d?' — قسم '+esc(TP_ME.d):'')+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة السيف</span>';document.title='طلب تصوير — أ. '+TP_ME.n}
+ if(TP_MGR){
+  who.innerHTML='أ. رضا — مدير مدرسة السيف<br><span style="font-size:12px;color:#9fb8d6">اختر القسم لعرض طلباته</span>';
+  document.title='طلبات الأقسام — مدرسة السيف';
+  document.getElementById('send').style.display='none';
+  var hh=document.getElementById('hint');if(hh)hh.style.display='none';
+  document.getElementById('tblCard').style.display='none';
+  tpDepts();
+ } else if(TP_ME){
+  who.innerHTML='أ. '+esc(TP_ME.n)+(TP_ME.d?' — قسم '+esc(TP_ME.d):'')+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة السيف</span>';
+  document.title='طلب تصوير — أ. '+TP_ME.n;
+ }
 })();
+function tpDepts(){
+ var box=document.getElementById('depts');box.style.display='';
+ var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">الأقسام</div>';
+ TP_TEACHERS.forEach(function(t,i){
+  h+='<button type="button" class="dbtn" data-i="'+i+'" style="display:block;width:100%;text-align:right;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid #d7e2ef;background:#fff;font-family:inherit;font-size:14px;cursor:pointer">'
+   +'<b>'+esc(t.d)+'</b><span style="color:#5b6b80;font-size:12.5px"> — أ. '+esc(t.n)+'</span>'
+   +'<span style="float:left;color:#1a5fb4;font-weight:bold">›</span></button>';
+ });
+ box.innerHTML=h;
+ box.querySelectorAll('.dbtn').forEach(function(b){
+  b.onclick=function(){tpDeptSelect(Number(b.getAttribute('data-i')))};
+ });
+}
+function tpDeptSelect(i){
+ TP_SEL=i;var t=TP_TEACHERS[i];TP_ME={n:t.n,d:t.d};
+ document.getElementById('who').innerHTML='أ. رضا — مدير مدرسة السيف<br><span style="font-size:12px;color:#9fb8d6">قسم '+esc(t.d)+' — أ. '+esc(t.n)+'</span>';
+ var box=document.getElementById('depts');
+ box.querySelectorAll('.dbtn').forEach(function(b){var on=Number(b.getAttribute('data-i'))===i;b.style.background=on?'#eaf2fe':'#fff';b.style.borderColor=on?'#1a5fb4':'#d7e2ef'});
+ document.getElementById('tblCard').style.display='';
+ tpBuild();
+ if(TP_ALL.length)tpApplyForCurrent();
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function tpKey(){return 'tpReq:'+(TP_ME?TP_ME.n:'x')}
 function tpGetReq(){try{return JSON.parse(localStorage.getItem(tpKey())||'{}')}catch(e){return {}}}
@@ -119,7 +154,8 @@ function tpBuild(){
  var box=document.getElementById('rows'),req=tpGetReq(),h='';
  TP_STAGES.forEach(function(st){
   var v=req[st]||'';
-  h+='<tr class="strow" data-st="'+st+'"><td class="stg"><span class="stgbtn" data-st="'+st+'">'+st+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td><td><input type="number" min="0" inputmode="numeric" data-st="'+st+'" value="'+esc(v)+'"></td><td><span class="cnt zero" id="d_'+TP_STAGES.indexOf(st)+'">—</span></td></tr>';
+  var mid=TP_MGR?'<span style="color:#9aa9bb">—</span>':'<input type="number" min="0" inputmode="numeric" data-st="'+st+'" value="'+esc(v)+'">';
+  h+='<tr class="strow" data-st="'+st+'"><td class="stg"><span class="stgbtn" data-st="'+st+'">'+st+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td><td>'+mid+'</td><td><span class="cnt zero" id="d_'+TP_STAGES.indexOf(st)+'">—</span></td></tr>';
   h+='<tr class="detrow" data-det="'+st+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(st)+'</td></tr>';
  });
  box.innerHTML=h;
@@ -182,7 +218,25 @@ function tpParse(resp){
  return out;
 }
 var TP_ROWS={};
+function tpApplyForCurrent(){
+ TP_DONE={};TP_ROWS={};
+ if(!TP_ME){tpTotals();return}
+ var me=tpNorm(TP_ME.n);
+ TP_ALL.forEach(function(r){
+  var tt=tpNorm(r.teacher||'');
+  if(!tt||(tt.indexOf(me)<0&&me.indexOf(tt)<0))return;
+  var st=tpStageOf(r.grade||'');if(!st)return;
+  var q=Number(String(r.qty||'').replace(/[^\d]/g,''))||0;
+  TP_DONE[st]=(TP_DONE[st]||0)+q;
+  (TP_ROWS[st]=TP_ROWS[st]||[]).push({ts:r.ts||'',q:q});
+ });
+ tpTotals();
+}
 function tpApply(rows){
+ TP_ALL=rows||[];
+ tpApplyForCurrent();
+}
+function tpApplyOld(rows){
  TP_DONE={};TP_ROWS={};
  if(!TP_ME){tpTotals();return}
  var me=tpNorm(TP_ME.n);
@@ -202,7 +256,7 @@ function tpErr(msg){
  document.getElementById('upd').textContent='';
 }
 function tpFetch(){
- if(!TP_ME)return;
+ if(!TP_ME&&!TP_MGR)return;
  var s=document.createElement('script'),done=false;
  window.__tpOrders=function(resp){
   done=true;
