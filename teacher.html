@@ -52,6 +52,7 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
       <div>إجمالي المطلوب<b id="sumReq">0</b></div>
       <div>إجمالي الذي تم تصويره<b id="sumDone">0</b></div>
     </div>
+    <div class="tot" id="sumMoney" style="display:none;border-top:1px solid #e6edf5"></div>
   </div>
   <button class="btn" id="send" disabled>إرسال الطلب على واتساب</button>
   <p class="note" id="hint">اكتب عدد النسخ المطلوبة جنب كل مرحلة، وبعدها اضغط إرسال. الطلب يروح للمحل على واتساب.</p>
@@ -67,7 +68,7 @@ function tpNorm(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,
 function tpCore(s){return tpNorm(s).replace(/^ال/,'')}
 function tpStageOf(s){var n=tpCore(s),best='',bl=0;TP_STAGES.forEach(function(st){var c=tpCore(st);if(n.indexOf(c)>=0&&c.length>bl){best=st;bl=c.length}});return best}
 function tpTeacher(){var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim();if(!t)return null;var n=tpNorm(t),hit=null;TP_TEACHERS.forEach(function(x){if(hit)return;var xn=tpNorm(x.n);if(xn===n||n.indexOf(xn)>=0||xn.indexOf(n)>=0)hit=x});return hit||{n:t,d:(q.get('d')||'').trim()}}
-var TP_MGR=false,TP_ALL=[],TP_SEL=-1;
+var TP_MGR=false,TP_ALL=[],TP_SEL=-1,TP_MONEY=0;
 (function(){var q=new URLSearchParams(location.search);TP_MGR=(q.get('m')==='1')||((q.get('t')||'').trim()==='رضا')})();
 var TP_ME=TP_MGR?null:tpTeacher();
 (function(){
@@ -89,12 +90,18 @@ function tpDepts(){
  var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">الأقسام</div>';
  TP_TEACHERS.forEach(function(t,i){
   h+='<button type="button" class="dbtn" data-i="'+i+'" style="display:block;width:100%;text-align:right;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid #d7e2ef;background:#fff;font-family:inherit;font-size:14px;cursor:pointer">'
-   +'<b>'+esc(t.d)+'</b><span style="color:#5b6b80;font-size:12.5px"> — أ. '+esc(t.n)+'</span>'
-   +'<span style="float:left;color:#1a5fb4;font-weight:bold">›</span></button>';
+   +'<span style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+   +'<span><b>'+esc(t.d)+'</b><span style="color:#5b6b80;font-size:12.5px"> — أ. '+esc(t.n)+'</span></span>'
+   +'<span style="display:flex;align-items:center;gap:8px;white-space:nowrap"><span class="dsum" style="color:#166534;font-weight:bold"></span><span style="color:#1a5fb4;font-weight:bold">›</span></span>'
+   +'</span></button>';
  });
  box.innerHTML=h;
  box.querySelectorAll('.dbtn').forEach(function(b){
-  b.onclick=function(){tpDeptSelect(Number(b.getAttribute('data-i')))};
+  var i=Number(b.getAttribute('data-i'));
+  var c=tpCalc(TP_TEACHERS[i].n);
+  var sp=b.querySelector('.dsum');
+  if(sp)sp.textContent=c.money?tpMoneyFmt(c.money):'';
+  b.onclick=function(){tpDeptSelect(i)};
  });
 }
 function tpDeptSelect(i){
@@ -132,11 +139,17 @@ function tpDetails(st){
  });
  var total=arr.reduce(function(a,x){return a+(Number(x.q)||0)},0);
  var h='<div style="background:#f8fafd;border-top:1px solid #e6edf5;padding:8px 10px">';
- h+='<div style="font-size:12.5px;color:#42566f;margin-bottom:6px">إجمالي '+st+' الذي تم تصويره: <b style="color:#14243a">'+total+'</b></div>';
+ var msum=arr.reduce(function(a,x){return a+(Number(x.amt)||0)},0);
+ h+='<div style="font-size:12.5px;color:#42566f;margin-bottom:6px">إجمالي '+st+' الذي تم تصويره: <b style="color:#14243a">'+total+'</b>'+(TP_MGR?' <span style="color:#166534;font-weight:bold">— '+tpMoneyFmt(msum)+'</span>':'')+'</div>';
  if(!arr.length){h+='<div style="font-size:12.5px;color:#8a99ad">مفيش طلبات لسه</div>'}
  else{
-  h+='<table style="width:100%;font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">التاريخ</th><th style="background:#eef3fa">العدد</th></tr></thead><tbody>';
-  arr.forEach(function(x){h+='<tr><td style="text-align:right;padding-right:10px">'+esc(tpFmtTs(x.ts)||'—')+'</td><td><b>'+(x.q||'')+'</b></td></tr>'});
+  var showM=TP_MGR;
+  h+='<table style="width:100%;font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">التاريخ</th><th style="background:#eef3fa">العدد</th>'+(showM?'<th style="background:#eef3fa">المبلغ</th>':'')+'</tr></thead><tbody>';
+  arr.forEach(function(x){
+   h+='<tr><td style="text-align:right;padding-right:10px">'+esc(tpFmtTs(x.ts)||'—')+'</td><td><b>'+(x.q||'')+'</b></td>';
+   if(showM)h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(x.amt)+'</td>';
+   h+='</tr>';
+  });
   h+='</tbody></table>';
  }
  h+='</div>';
@@ -183,6 +196,8 @@ function tpTotals(){
  document.getElementById('sumReq').textContent=sum;
  var dsum=0;TP_STAGES.forEach(function(st,i){var e=document.getElementById('d_'+i);var v=(TP_DONE[st]||0);dsum+=v;if(e){e.textContent=v||'—';e.className='cnt'+(v?'':' zero')}});
  document.getElementById('sumDone').textContent=dsum;
+ var mt=document.getElementById('sumMoney');
+ if(mt){if(TP_MGR){mt.style.display='';mt.innerHTML='<span>إجمالي المبلغ (0.006 د.ك للورقة)</span><b>'+tpMoneyFmt(TP_MONEY)+'</b>'}else{mt.style.display='none'}}
  var box=document.getElementById('rows');
  if(box)box.querySelectorAll('.detrow').forEach(function(r){
   var st=r.getAttribute('data-det'),cell=r.querySelector('td');
@@ -201,6 +216,7 @@ function tpParse(resp){
  var start=emptyHdr?1:0;
  var isSub=function(h){return /^(ال)?ماده/.test(h)},isGrade=function(h){return /^(ال)?(مرحله|صف)/.test(h)},isQty=function(h){return /نسخ|كميه|عدد/.test(h)&&!/اوراق/.test(h)};
  var tIdx=-1;for(var i2=0;i2<header.length;i2++){if(/مدرس|معلم/.test(header[i2])){tIdx=i2;break}}
+ var shIdx=-1;for(var i4=0;i4<header.length;i4++){if(/اوراق/.test(header[i4])&&!/تصوير/.test(header[i4])){shIdx=i4;break}}
  var subIdx=[];for(var i0=0;i0<header.length;i0++){if(isSub(header[i0]))subIdx.push(i0)}
  var blocks=[];subIdx.forEach(function(s,n){
   var end=(n+1<subIdx.length)?subIdx[n+1]:header.length,g=-1,q=-1;
@@ -213,23 +229,36 @@ function tpParse(resp){
   var c=rows[r].c||[];
   var txt=function(ix){if(ix<0||!c[ix])return '';var x=c[ix];return String(x.f!=null?x.f:(x.v!=null?x.v:'')).trim()};
   var teacher=txt(tIdx),tsRaw=(c[0]?(c[0].f!=null?String(c[0].f):(c[0].v!=null?String(c[0].v):'')):'');
-  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,ts:tsRaw})});
+  var sh=(shIdx>-1?txt(shIdx):'');
+  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,pg:sh,ts:tsRaw})});
  }
  return out;
 }
 var TP_ROWS={};
-function tpApplyForCurrent(){
- TP_DONE={};TP_ROWS={};
- if(!TP_ME){tpTotals();return}
- var me=tpNorm(TP_ME.n);
+var TP_RATE=0.006;
+function tpCalc(name){
+ var out={done:{},rows:{},money:0};
+ if(!name)return out;
+ var me=tpNorm(name);
  TP_ALL.forEach(function(r){
   var tt=tpNorm(r.teacher||'');
   if(!tt||(tt.indexOf(me)<0&&me.indexOf(tt)<0))return;
   var st=tpStageOf(r.grade||'');if(!st)return;
   var q=Number(String(r.qty||'').replace(/[^\d]/g,''))||0;
-  TP_DONE[st]=(TP_DONE[st]||0)+q;
-  (TP_ROWS[st]=TP_ROWS[st]||[]).push({ts:r.ts||'',q:q});
+  var pg=Number(String(r.pg||'').replace(/[^\d]/g,''))||0;
+  var amt=Math.round(q*pg*TP_RATE*1000)/1000;
+  out.done[st]=(out.done[st]||0)+q;
+  out.money=Math.round((out.money+amt)*1000)/1000;
+  (out.rows[st]=out.rows[st]||[]).push({ts:r.ts||'',q:q,pg:pg,amt:amt});
  });
+ return out;
+}
+function tpMoneyFmt(v){return (Math.round((Number(v)||0)*1000)/1000).toFixed(3)+' د.ك'}
+function tpApplyForCurrent(){
+ TP_DONE={};TP_ROWS={};TP_MONEY=0;
+ if(!TP_ME){tpTotals();return}
+ var c=tpCalc(TP_ME.n);
+ TP_DONE=c.done;TP_ROWS=c.rows;TP_MONEY=c.money;
  tpTotals();
 }
 function tpApply(rows){
@@ -260,7 +289,7 @@ function tpFetch(){
  var s=document.createElement('script'),done=false;
  window.__tpOrders=function(resp){
   done=true;
-  try{tpApply(tpParse(resp));document.getElementById('upd').textContent='الأرقام محدّثة '+new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}
+  try{tpApply(tpParse(resp));if(TP_MGR&&document.getElementById('depts'))tpDepts();document.getElementById('upd').textContent='الأرقام محدّثة '+new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}
   catch(e){tpErr('الرد من الشيت مش مفهوم — جرّب تحديث الصفحة.')}
   finally{if(s.parentNode)s.parentNode.removeChild(s)}
  };
