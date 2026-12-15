@@ -78,11 +78,16 @@ var TP_PAGES=[
  {id:'hesham',n:'هشام',d:'العلوم',s:'السيف',stages:TP_G5},
  {id:'ashraf',n:'أشرف',d:'اللغة العربية',s:'السيف',stages:TP_G5},
  {id:'insan',n:'إنسان',d:'الاجتماعيات',s:'السيف',stages:TP_G5},
- {id:'hala',n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15},
- {id:'rehab',n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14},
+ {id:'hala',n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15,subsBy:{}},
+ {id:'rehab',n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14,subsBy:{}},
  {id:'ahlam',n:'أحلام',d:'الروضة',s:'السفر',stages:TP_KG,subs:['عربي','إنجليزي']},
  {id:'faten',n:'فاتن',d:'كل المواد',s:'السفر',stages:TP_G6}
 ];
+var TP_SCI=false; /* العلوم — مستني رد المستخدم، خليها true عشان الصف يظهر */
+var TP_SAFAR_SUBS=['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','الاجتماعيات'].concat(TP_SCI?['العلوم']:[]);
+TP_PAGES.forEach(function(p){
+ if(p.subsBy){p.stages.forEach(function(st){p.subsBy[st]=TP_SAFAR_SUBS.slice()})}
+});
 var TP_ALTS={'روضة أول':['روضة اول','روضه اول','kg1'],'روضة تاني':['روضة ثاني','روضه تاني','kg2']};
 function tpNorm(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\s+/g,' ').trim().toLowerCase()}
 function tpCore(s){return tpNorm(s).replace(/^ال/,'')}
