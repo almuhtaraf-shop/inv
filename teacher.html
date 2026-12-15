@@ -125,6 +125,10 @@ function tpSubMatch(raw,list){
  return best;
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var TP_PKGF={};
+try{TP_PKGF=JSON.parse(localStorage.getItem('tpPkg')||'{}')||{}}catch(e){TP_PKGF={}}
+function tpPkgSave(){try{localStorage.setItem('tpPkg',JSON.stringify(TP_PKGF))}catch(e){}}
+function tpPkgKeyOf(p,st,sb,ts){return (p?p.id:'')+'|'+st+'|'+(sb||'')+'|'+(ts||'')}
 function tpMoneyFmt(v){return (Math.round((Number(v)||0)*1000)/1000).toFixed(3)+' د.ك'}
 function tpM(v){return v?tpMoneyFmt(v):'—'}
 function tpNum(v){return Number(String(v==null?'':v).replace(/[^\d]/g,''))||0}
@@ -163,9 +167,11 @@ function tpEntries(){
   var hasSubs=tpHasSubs(p);
   var subj=hasSubs?(tpSubMatch(r.subj,tpSubsOfPage(p))||tpNorm(r.subj)):(p.d||'');
   if(hasSubs&&!subj)return;
-  var q=tpNum(r.qty),pg=tpNum(r.pg),pkg=!!r.pkg;
+  var q=tpNum(r.qty),pg=tpNum(r.pg);
+  var pk=tpPkgKeyOf(p,st,(hasSubs?subj:''),r.ts||'');
+  var pkg=!!TP_PKGF[pk];
   var amt=Math.round((q*pg*TP_RATE+(pkg?q*TP_PKG:0))*1000)/1000;
-  out.push({p:p,st:st,subj:subj,sb:(hasSubs?subj:''),q:q,pg:pg,ts:r.ts||'',amt:amt,pkg:pkg});
+  out.push({p:p,st:st,subj:subj,sb:(hasSubs?subj:''),q:q,pg:pg,ts:r.ts||'',amt:amt,pkg:pkg,pk:pk});
  });
  return out;
 }
@@ -188,10 +194,13 @@ function tpDetails(st,sb){
  h+='<div style="font-size:12.5px;color:#42566f;margin-bottom:6px">إجمالي '+esc(st)+(sb?' — '+esc(sb):'')+' الذي تم تصويره: <b style="color:#14243a">'+total+'</b>'+(TP_MGR?' <span style="color:#166534;font-weight:bold">— '+tpMoneyFmt(msum)+'</span>':'')+'</div>';
  if(!arr.length){h+='<div style="font-size:12.5px;color:#8a99ad">مفيش طلبات لسه</div>'}
  else{
-  h+='<table style="width:100%;font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">التاريخ</th><th style="background:#eef3fa">العدد</th>'+(TP_MGR?'<th style="background:#eef3fa">المبلغ</th>':'')+'</tr></thead><tbody>';
+  h+='<table style="width:100%;font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">التاريخ</th><th style="background:#eef3fa">العدد</th>'+(TP_MGR?'<th style="background:#eef3fa">تغليف</th><th style="background:#eef3fa">المبلغ</th>':'')+'</tr></thead><tbody>';
   arr.forEach(function(x){
    h+='<tr><td style="text-align:right;padding-right:10px">'+esc(tpFmtTs(x.ts)||'—')+'</td><td><b>'+(x.q||'')+'</b></td>';
-   if(TP_MGR)h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(x.amt)+(x.pkg?' <span style="font-size:10.5px;color:#8a5a00">(تغليف)</span>':'')+'</td>';
+   if(TP_MGR){
+    h+='<td><button type="button" class="pkgbtn" data-pk="'+esc(x.pk||'')+'" data-on="'+(x.pkg?'1':'0')+'" style="padding:4px 8px;border-radius:7px;border:1px solid '+(x.pkg?'#8a5a00':'#c7d4e4')+';background:'+(x.pkg?'#fff7e6':'#fff')+';color:'+(x.pkg?'#8a5a00':'#5b6b80')+';font-family:inherit;font-size:11px;cursor:pointer">'+(x.pkg?'نعم':'لا')+'</button></td>';
+    h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(x.amt)+'</td>';
+   }
    h+='</tr>';
   });
   h+='</tbody></table>';
@@ -361,6 +370,14 @@ function tpMgrTable(){
   var k=b.getAttribute('data-k'),row=box.querySelector('.detrow[data-det="'+k+'"]');if(!row)return;
   var open=row.style.display!=='none';row.style.display=open?'none':'';b.querySelector('span').textContent=open?'▾':'▴';
  }});
+ box.querySelectorAll('.pkgbtn').forEach(function(b){b.onclick=function(ev){
+  ev.stopPropagation();
+  var pk=b.getAttribute('data-pk');if(!pk)return;
+  if(TP_PKGF[pk])delete TP_PKGF[pk];else TP_PKGF[pk]=1;
+  tpPkgSave();TP_ENT=tpEntries();
+  if(TP_MGR)tpMgrTable();
+ };
+});
  var sel=TP_ENT.filter(tpMatch);
  var sumQ=0;sel.forEach(function(e){sumQ+=e.q});
  document.getElementById('sumReq').textContent='—';
@@ -390,7 +407,6 @@ function tpParse(resp){
  var isSub=function(h){return /^(ال)?ماده/.test(h)},isGrade=function(h){return /^(ال)?(مرحله|صف)/.test(h)},isQty=function(h){return /نسخ|كميه|عدد/.test(h)&&!/اوراق/.test(h)};
  var tIdx=-1;for(var i2=0;i2<header.length;i2++){if(/مدرس|معلم/.test(header[i2])){tIdx=i2;break}}
  var shIdx=-1;for(var i4=0;i4<header.length;i4++){if(/اوراق/.test(header[i4])&&!/تصوير/.test(header[i4])){shIdx=i4;break}}
- var pIdx=-1;for(var i5=0;i5<header.length;i5++){if(/تغليف/.test(header[i5])){pIdx=i5;break}}
  var subIdx=[];for(var i0=0;i0<header.length;i0++){if(isSub(header[i0]))subIdx.push(i0)}
  var blocks=[];subIdx.forEach(function(s,n){
   var end=(n+1<subIdx.length)?subIdx[n+1]:header.length,g=-1,q=-1;
@@ -404,9 +420,7 @@ function tpParse(resp){
   var txt=function(ix){if(ix<0||!c[ix])return '';var x=c[ix];return String(x.f!=null?x.f:(x.v!=null?x.v:'')).trim()};
   var teacher=txt(tIdx),tsRaw=(c[0]?(c[0].f!=null?String(c[0].f):(c[0].v!=null?String(c[0].v):'')):'');
   var sh=(shIdx>-1?txt(shIdx):'');
-  var pkRaw=(pIdx>-1?txt(pIdx):'');
-  var pkg=/نعم|yes|true|✔|✓|صح|^1$|مطلوب/i.test(pkRaw)&&!/^لا$|^no$|^0$|غير/i.test(pkRaw);
-  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,pg:sh,subj:txt(b.s),ts:tsRaw,pkg:pkg})});
+  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,pg:sh,subj:txt(b.s),ts:tsRaw})});
  }
  return out;
 }
