@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طلب تصوير — المحترف</title>
+<style>
+*{box-sizing:border-box;max-width:100%}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;overflow-x:hidden;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:#f4f7fb;color:#16233a;-webkit-text-size-adjust:100%}
+.hd{background:#14243a;color:#fff;padding:14px 14px 12px}
+.brand{font-size:15px;font-weight:bold;color:#fff}
+.brand span{color:#e5323b}
+.who{font-size:13px;color:#cfe0f5;margin-top:3px;line-height:1.5}
+.wrap{padding:12px;max-width:640px;width:100%;margin:0 auto}
+.card{background:#fff;border:1px solid #dde5ef;border-radius:12px;overflow:hidden;margin-bottom:12px;width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th,td{border-bottom:1px solid #e6edf5;padding:9px 5px;text-align:center;word-break:break-word}
+th{background:#eef3fa;font-size:12.5px;color:#3b4d66;font-weight:bold}
+td.stg{font-weight:bold;text-align:right;padding-right:12px}
+tr:last-child td{border-bottom:0}
+input[type=number]{width:82px;padding:8px 6px;font-size:16px;text-align:center;border:1px solid #c7d4e4;border-radius:8px;background:#fff;font-family:inherit}
+input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
+.cnt{font-size:15px;font-weight:bold;color:#1a5fb4}
+.cnt.zero{color:#9aa9bb;font-weight:normal}
+.tot{display:flex;gap:10px;padding:10px 12px;background:#f8fafd;border-top:1px solid #e6edf5}
+.tot div{flex:1;text-align:center;font-size:12.5px;color:#42566f}
+.tot b{display:block;font-size:18px;color:#14243a;margin-top:3px}
+.btn{display:block;width:100%;max-width:100%;padding:15px;border:0;border-radius:12px;background:#25D366;color:#fff;font-size:17px;font-weight:bold;font-family:inherit;cursor:pointer}
+.btn:active{opacity:.9}
+.btn[disabled]{background:#c3ccd8;cursor:not-allowed}
+.note{font-size:12px;color:#5b6b80;text-align:center;margin:10px 0 0;line-height:1.6}
+.err{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:10px;display:none}
+.foot{font-size:11.5px;color:#8a99ad;text-align:center;padding:6px 0 22px}
+.upd{font-size:11px;color:#8a99ad;text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="brand">شركة <span>المحترف</span> لتصوير المستندات</div>
+  <div class="who" id="who">طلب تصوير</div>
+</div>
+<div class="wrap">
+  <div class="err" id="err"></div>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:34%">المرحلة</th><th style="width:33%">المطلوب تصويره</th><th style="width:33%">الإجمالي الذي تم تصويره</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="tot">
+      <div>إجمالي المطلوب<b id="sumReq">0</b></div>
+      <div>إجمالي الذي تم تصويره<b id="sumDone">0</b></div>
+    </div>
+  </div>
+  <button class="btn" id="send" disabled>إرسال الطلب على واتساب</button>
+  <p class="note">اكتب عدد النسخ المطلوبة جنب كل مرحلة، وبعدها اضغط إرسال. الطلب يروح للمحل على واتساب.</p>
+  <div class="upd" id="upd"></div>
+  <div class="foot">almuhtaraf-shop.github.io</div>
+</div>
+<script>
+var TP_FEED='https://docs.google.com/spreadsheets/d/13-l52JYnrC7Q6e0t8P_lw2AKFBb-q4g22wySCwW3iaQ/gviz/tq?tqx=responseHandler:__tpOrders&sheet='+encodeURIComponent('الطلبات');
+var TP_SHOP='96550613383';
+var TP_TEACHERS=[{n:'ياسر',d:'اللغة الإنجليزية'},{n:'شاكر',d:'الرياضيات'},{n:'عبد الحميد المنصوري',d:'التربية الإسلامية'},{n:'هشام',d:'العلوم'},{n:'أشرف',d:'اللغة العربية'},{n:'إنسان',d:'الاجتماعيات'}];
+var TP_STAGES=['الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+function tpNorm(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\s+/g,' ').trim().toLowerCase()}
+function tpCore(s){return tpNorm(s).replace(/^ال/,'')}
+function tpStageOf(s){var n=tpCore(s),best='',bl=0;TP_STAGES.forEach(function(st){var c=tpCore(st);if(n.indexOf(c)>=0&&c.length>bl){best=st;bl=c.length}});return best}
+function tpTeacher(){var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim();if(!t)return null;var n=tpNorm(t),hit=null;TP_TEACHERS.forEach(function(x){if(hit)return;var xn=tpNorm(x.n);if(xn===n||n.indexOf(xn)>=0||xn.indexOf(n)>=0)hit=x});return hit||{n:t,d:(q.get('d')||'').trim()}}
+var TP_ME=tpTeacher();
+(function(){
+ var who=document.getElementById('who');
+ if(TP_ME){who.innerHTML='أ. '+esc(TP_ME.n)+(TP_ME.d?' — قسم '+esc(TP_ME.d):'')+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة السيف</span>';document.title='طلب تصوير — أ. '+TP_ME.n}
+})();
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tpKey(){return 'tpReq:'+(TP_ME?TP_ME.n:'x')}
+function tpGetReq(){try{return JSON.parse(localStorage.getItem(tpKey())||'{}')}catch(e){return {}}}
+function tpSaveReq(o){try{localStorage.setItem(tpKey(),JSON.stringify(o))}catch(e){}}
+
+function tpFmtTs(v){
+ if(!v)return '';
+ var s=String(v).trim(),m;
+ m=s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);
+ var d;
+ if(m){d=new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0))}
+ else{
+  var p=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(p){d=new Date(+p[3],+p[2]-1,+p[1],+(p[4]||0),+(p[5]||0),+(p[6]||0))}
+  else{var q=new Date(s);if(isNaN(q.getTime()))return s;d=q}
+ }
+ var pp=function(n){return (n<10?'0':'')+n};
+ var h=d.getHours(),suf=h<12?'ص':'م',h12=h%12;if(h12===0)h12=12;
+ return pp(d.getDate())+'/'+pp(d.getMonth()+1)+' - '+h12+':'+pp(d.getMinutes())+' '+suf;
+}
+function tpDetails(st){
+ var arr=(TP_ROWS[st]||[]).slice().sort(function(a,b){
+  var da=Date.parse(tpIso(a.ts))||0,db=Date.parse(tpIso(b.ts))||0;return db-da;
+ });
+ var total=arr.reduce(function(a,x){return a+(Number(x.q)||0)},0);
+ var h='<div style="background:#f8fafd;border-top:1px solid #e6edf5;padding:8px 10px">';
+ h+='<div style="font-size:12.5px;color:#42566f;margin-bottom:6px">إجمالي '+st+' الذي تم تصويره: <b style="color:#14243a">'+total+'</b></div>';
+ if(!arr.length){h+='<div style="font-size:12.5px;color:#8a99ad">مفيش طلبات لسه</div>'}
+ else{
+  h+='<table style="width:100%;font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">التاريخ</th><th style="background:#eef3fa">العدد</th></tr></thead><tbody>';
+  arr.forEach(function(x){h+='<tr><td style="text-align:right;padding-right:10px">'+esc(tpFmtTs(x.ts)||'—')+'</td><td><b>'+(x.q||'')+'</b></td></tr>'});
+  h+='</tbody></table>';
+ }
+ h+='</div>';
+ return h;
+}
+function tpIso(v){
+ var s=String(v||''),m=s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);
+ if(m){return new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).toISOString()}
+ var p=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+ if(p){return new Date(+p[3],+p[2]-1,+p[1],+(p[4]||0),+(p[5]||0),+(p[6]||0)).toISOString()}
+ var d=new Date(s);return isNaN(d.getTime())?'':d.toISOString();
+}
+
+function tpBuild(){
+ var box=document.getElementById('rows'),req=tpGetReq(),h='';
+ TP_STAGES.forEach(function(st){
+  var v=req[st]||'';
+  h+='<tr class="strow" data-st="'+st+'"><td class="stg"><span class="stgbtn" data-st="'+st+'">'+st+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td><td><input type="number" min="0" inputmode="numeric" data-st="'+st+'" value="'+esc(v)+'"></td><td><span class="cnt zero" id="d_'+TP_STAGES.indexOf(st)+'">—</span></td></tr>';
+  h+='<tr class="detrow" data-det="'+st+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(st)+'</td></tr>';
+ });
+ box.innerHTML=h;
+ box.querySelectorAll('.stgbtn').forEach(function(b){
+  b.onclick=function(){
+   var st=b.getAttribute('data-st'),row=box.querySelector('.detrow[data-det="'+st+'"]');
+   if(!row)return;
+   var open=row.style.display!=='none';
+   row.style.display=open?'none':'';
+   b.querySelector('span').textContent=open?'▾':'▴';
+  };
+ });
+ box.querySelectorAll('input').forEach(function(inp){
+  inp.oninput=function(){
+   var st=inp.getAttribute('data-st'),o=tpGetReq(),v=inp.value.replace(/[^0-9]/g,'');
+   inp.value=v;
+   if(v&&Number(v)>0)o[st]=Number(v);else delete o[st];
+   tpSaveReq(o);tpTotals();
+  };
+ });
+ tpTotals();
+}
+function tpTotals(){
+ var req=tpGetReq(),sum=0;Object.keys(req).forEach(function(k){sum+=Number(req[k])||0});
+ document.getElementById('sumReq').textContent=sum;
+ var dsum=0;TP_STAGES.forEach(function(st,i){var e=document.getElementById('d_'+i);var v=(TP_DONE[st]||0);dsum+=v;if(e){e.textContent=v||'—';e.className='cnt'+(v?'':' zero')}});
+ document.getElementById('sumDone').textContent=dsum;
+ var box=document.getElementById('rows');
+ if(box)box.querySelectorAll('.detrow').forEach(function(r){
+  var st=r.getAttribute('data-det'),cell=r.querySelector('td');
+  if(cell)cell.innerHTML=tpDetails(st);
+ });
+ document.getElementById('send').disabled=!sum;
+}
+var TP_DONE={};
+function tpParse(resp){
+ var rows=(resp&&resp.table&&resp.table.rows)||[],cols=(resp&&resp.table&&resp.table.cols)||[];
+ if(!rows.length)return [];
+ var labels=cols.map(function(c){return tpNorm(c&&c.label?c.label:'')});
+ var first=rows[0].c||[],header=[];
+ for(var i=0;i<Math.max(labels.length,first.length);i++)header[i]=labels[i]||tpNorm(first[i]?(first[i].f!=null?first[i].f:(first[i].v!=null?first[i].v:'')):'');
+ var emptyHdr=labels.every(function(l){return !l});
+ var start=emptyHdr?1:0;
+ var isSub=function(h){return /^(ال)?ماده/.test(h)},isGrade=function(h){return /^(ال)?(مرحله|صف)/.test(h)},isQty=function(h){return /نسخ|كميه|عدد/.test(h)&&!/اوراق/.test(h)};
+ var tIdx=-1;for(var i2=0;i2<header.length;i2++){if(/مدرس|معلم/.test(header[i2])){tIdx=i2;break}}
+ var subIdx=[];for(var i0=0;i0<header.length;i0++){if(isSub(header[i0]))subIdx.push(i0)}
+ var blocks=[];subIdx.forEach(function(s,n){
+  var end=(n+1<subIdx.length)?subIdx[n+1]:header.length,g=-1,q=-1;
+  for(var j=s+1;j<end;j++){if(g<0&&isGrade(header[j]))g=j;else if(q<0&&isQty(header[j]))q=j}
+  for(var k=s-1;k>=0&&g<0;k--){if(isGrade(header[k]))g=k}
+  blocks.push({s:s,g:g,q:q});
+ });
+ var out=[];
+ for(var r=start;r<rows.length;r++){
+  var c=rows[r].c||[];
+  var txt=function(ix){if(ix<0||!c[ix])return '';var x=c[ix];return String(x.f!=null?x.f:(x.v!=null?x.v:'')).trim()};
+  var teacher=txt(tIdx),tsRaw=(c[0]?(c[0].f!=null?String(c[0].f):(c[0].v!=null?String(c[0].v):'')):'');
+  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,ts:tsRaw})});
+ }
+ return out;
+}
+var TP_ROWS={};
+function tpApply(rows){
+ TP_DONE={};TP_ROWS={};
+ if(!TP_ME){tpTotals();return}
+ var me=tpNorm(TP_ME.n);
+ rows.forEach(function(r){
+  var t=tpNorm(r.teacher||'');
+  if(!t||(t.indexOf(me)<0&&me.indexOf(t)<0))return;
+  var st=tpStageOf(r.grade||'');
+  if(!st)return;
+  var q=Number(String(r.qty||'').replace(/[^\d]/g,''))||0;
+  TP_DONE[st]=(TP_DONE[st]||0)+q;
+  (TP_ROWS[st]=TP_ROWS[st]||[]).push({ts:r.ts||'',q:q});
+ });
+ tpTotals();
+}
+function tpErr(msg){
+ var e=document.getElementById('err');e.style.display='';e.textContent=msg;
+ document.getElementById('upd').textContent='';
+}
+function tpFetch(){
+ if(!TP_ME)return;
+ var s=document.createElement('script'),done=false;
+ window.__tpOrders=function(resp){
+  done=true;
+  try{tpApply(tpParse(resp));document.getElementById('upd').textContent='الأرقام محدّثة '+new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}
+  catch(e){tpErr('الرد من الشيت مش مفهوم — جرّب تحديث الصفحة.')}
+  finally{if(s.parentNode)s.parentNode.removeChild(s)}
+ };
+ s.onerror=function(){if(!done)tpErr('مش قادر أجيب أرقام الشيت دلوقتي (النت؟). الكتابة والإرسال شغالين عادي.');if(s.parentNode)s.parentNode.removeChild(s)};
+ s.src=TP_FEED+'&t='+Date.now();
+ document.head.appendChild(s);
+ setTimeout(function(){if(!done){tpErr('مش قادر أجيب أرقام الشيت دلوقتي (النت؟). الكتابة والإرسال شغالين عادي.')}},12000);
+}
+function tpMsg(){
+ var req=tpGetReq(),lines=[];
+ TP_STAGES.forEach(function(st){if(Number(req[st])>0)lines.push(st+' '+req[st])});
+ var head='طلب تصوير — أ. '+(TP_ME?TP_ME.n:'')+(TP_ME&&TP_ME.d?' — قسم '+TP_ME.d:'')+' — مدرسة السيف';
+ return head+'\n'+lines.join('\n');
+}
+document.getElementById('send').onclick=function(){
+ var req=tpGetReq(),any=false;Object.keys(req).forEach(function(k){if(Number(req[k])>0)any=true});
+ if(!any){alert('اكتب عدد النسخ المطلوبة جنب المرحلة الأول');return}
+ var url='https://wa.me/'+TP_SHOP+'?text='+encodeURIComponent(tpMsg());
+ window.location.href=url;
+};
+tpBuild();tpFetch();
+</script>
+</body>
+</html>
