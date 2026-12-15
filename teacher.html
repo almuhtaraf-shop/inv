@@ -78,8 +78,17 @@ var TP_PAGES=[
  {id:'hesham',n:'هشام',d:'العلوم',s:'السيف',stages:TP_G5},
  {id:'ashraf',n:'أشرف',d:'اللغة العربية',s:'السيف',stages:TP_G5},
  {id:'insan',n:'إنسان',d:'الاجتماعيات',s:'السيف',stages:TP_G5},
- {id:'hala',n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15,subsBy:{}},
- {id:'rehab',n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14,subsBy:{}},
+ {id:'hala',n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15,subsBy:{
+  'الأول':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الثاني':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الثالث':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الرابع':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الخامس':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية']}},
+ {id:'rehab',n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14,subsBy:{
+  'الأول':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الثاني':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الثالث':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'],
+  'الرابع':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية']}},
  {id:'ahlam',n:'أحلام',d:'الروضة',s:'السفر',stages:TP_KG,subs:['عربي','إنجليزي']},
  {id:'faten',n:'فاتن',d:'كل المواد',s:'السفر',stages:TP_G6,subsBy:{
   'السادس':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
@@ -91,10 +100,7 @@ var TP_PAGES=[
   'الثاني عشر':['الجغرافيا','التاريخ','دستور','الفلسفة','اللغة العربية','التربية الاسلامية','فرنسي','اللغة الانجليزية','الرياضيات','احصاء','الفيزياء','احياء','كيمياء']
  }}
 ];
-var TP_SAFAR_SUBS=['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية'];
-TP_PAGES.forEach(function(p){
- if(p.subsBy&&!Object.keys(p.subsBy).length){p.stages.forEach(function(st){p.subsBy[st]=TP_SAFAR_SUBS.slice()})}
-});
+var TP_BUILD='v3';
 var TP_ALTS={'روضة أول':['روضة اول','روضه اول','kg1'],'روضة تاني':['روضة ثاني','روضه تاني','kg2']};
 function tpNorm(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\s+/g,' ').trim().toLowerCase()}
 function tpCore(s){return tpNorm(s).replace(/^ال/,'')}
@@ -194,13 +200,29 @@ function tpDetails(st,sb){
 }
 function tpBuildPage(){
  var box=document.getElementById('rows'),req=tpGetReq(),h='';
- tpPageRows(TP_PAGE).forEach(function(r,i){
-  var key=tpRowKey(r.st,r.sb),v=req[key]||'';
-  var label=esc(r.st)+(r.sb?' <span style="font-size:11.5px;color:#5b6b80">'+esc(r.sb)+'</span>':'');
-  h+='<tr class="strow" data-k="'+esc(key)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(key)+'">'+label+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
-   +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(key)+'" value="'+esc(v)+'"></td>'
-   +'<td><span class="cnt zero" id="d_'+i+'">—</span></td></tr>';
-  h+='<tr class="detrow" data-det="'+esc(key)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(r.st,r.sb)+'</td></tr>';
+ var mine=TP_ENT.filter(function(e){return TP_PAGE&&e.p===TP_PAGE});
+ TP_PAGE.stages.forEach(function(st){
+  var subs=tpSubsForStage(TP_PAGE,st);
+  var withSubs=!(subs.length===1&&subs[0]==='');
+  var stDone=0;mine.forEach(function(e){if(e.st===st)stDone+=e.q});
+  if(!withSubs){
+   var fk=tpRowKey(st,'');
+   h+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(st)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+    +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(fk)+'" value="'+esc(req[fk]||'')+'"></td>'
+    +'<td><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td></tr>';
+   h+='<tr class="detrow" data-det="'+esc(fk)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(st,'')+'</td></tr>';
+   return;
+  }
+  h+='<tr class="strow"><td class="stg" style="background:#f4f7fb">'+esc(st)+'</td>'
+   +'<td style="background:#f4f7fb"><span style="color:#9aa9bb">—</span></td>'
+   +'<td style="background:#f4f7fb"><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td></tr>';
+  subs.forEach(function(sb){
+   var k=tpRowKey(st,sb),d=0;mine.forEach(function(e){if(e.st===st&&e.sb===sb)d+=e.q});
+   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+    +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(k)+'" value="'+esc(req[k]||'')+'"></td>'
+    +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td></tr>';
+   h+='<tr class="detrow" data-det="'+esc(k)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(st,sb)+'</td></tr>';
+  });
  });
  box.innerHTML=h;
  box.querySelectorAll('.stgbtn').forEach(function(b){b.onclick=function(){
@@ -290,14 +312,49 @@ function tpMgrBuild(){
 }
 function tpMgrTable(){
  var box=document.getElementById('rows'),h='';
- tpMgrRows().forEach(function(r,i){
-  var key=tpRowKey(r.st,r.sb),v=0;
-  TP_ENT.forEach(function(e){if(tpMatch(e)&&e.st===r.st&&(e.sb||'')===(r.sb||''))v+=e.q});
-  var label=esc(r.st)+(r.sb?' <span style="font-size:11.5px;color:#5b6b80">'+esc(r.sb)+'</span>':'');
-  h+='<tr class="strow" data-k="'+esc(key)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(key)+'">'+label+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
-   +'<td><span style="color:#9aa9bb">—</span></td>'
-   +'<td><span class="cnt'+(v?'':' zero')+'">'+(v||'—')+'</span></td></tr>';
-  h+='<tr class="detrow" data-det="'+esc(key)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(r.st,r.sb)+'</td></tr>';
+ var groups=[],seen={};
+ TP_PAGES.forEach(function(p){
+  if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
+  var ps=tpSubsOfPage(p);
+  if(TP_SUBJ){
+   if(ps.length&&ps.indexOf(TP_SUBJ)<0)return;
+   if(!ps.length&&p.d!==TP_SUBJ)return;
+  }
+  p.stages.forEach(function(st){
+   var subs=tpSubsForStage(p,st);
+   if(TP_SUBJ&&(subs.length>1||subs[0]!=='')){if(subs.indexOf(TP_SUBJ)<0)return;subs=[TP_SUBJ]}
+   var key=p.s+'|'+st;
+   if(!seen[key]){seen[key]=1;groups.push({s:p.s,st:st,subs:subs.slice()})}
+   else{var g=null;groups.forEach(function(x){if(x.s===p.s&&x.st===st)g=x});if(g)subs.forEach(function(sb){if(g.subs.indexOf(sb)<0)g.subs.push(sb)})}
+  });
+ });
+ groups.sort(function(a,b){
+  var sa=TP_SCHOOLS.indexOf(a.s),sb2=TP_SCHOOLS.indexOf(b.s);
+  if(sa!==sb2)return sa-sb2;
+  return TP_ORDER.indexOf(a.st)-TP_ORDER.indexOf(b.st);
+ });
+ groups.forEach(function(g){
+  var withSubs=!(g.subs.length===1&&g.subs[0]==='');
+  var stDone=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p.s===g.s&&e.st===g.st)stDone+=e.q});
+  var fk=tpRowKey(g.st,'');
+  var small=(TP_SCHOOL==='all')?' <span style="font-size:10.5px;color:#8a99ad">'+esc(g.s)+'</span>':'';
+  if(!withSubs){
+   h+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(g.st)+small+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+    +'<td><span style="color:#9aa9bb">—</span></td>'
+    +'<td><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td></tr>';
+   h+='<tr class="detrow" data-det="'+esc(fk)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(g.st,'')+'</td></tr>';
+   return;
+  }
+  h+='<tr class="strow"><td class="stg" style="background:#f4f7fb">'+esc(g.st)+small+'</td>'
+   +'<td style="background:#f4f7fb"><span style="color:#9aa9bb">—</span></td>'
+   +'<td style="background:#f4f7fb"><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td></tr>';
+  g.subs.forEach(function(sb){
+   var k=tpRowKey(g.st,sb),d=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p.s===g.s&&e.st===g.st&&e.sb===sb)d+=e.q});
+   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+    +'<td><span style="color:#9aa9bb">—</span></td>'
+    +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td></tr>';
+   h+='<tr class="detrow" data-det="'+esc(k)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(g.st,sb)+'</td></tr>';
+  });
  });
  box.innerHTML=h;
  box.querySelectorAll('.stgbtn').forEach(function(b){b.onclick=function(){
