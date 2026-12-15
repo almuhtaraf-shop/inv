@@ -112,10 +112,11 @@ function tpIso(v){
  var d=new Date(s);return isNaN(d.getTime())?'':d.toISOString();
 }
 function tpFmtTs(v){var i=tpIso(v);if(!i)return '';var d=new Date(i);return d.toLocaleDateString('ar-KW',{day:'2-digit',month:'2-digit'})+' - '+d.toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}
-var TP_MGR=false,TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1;
+var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1;
 (function(){
- var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim();
- TP_MGR=(q.get('m')==='1')||(t==='رضا')||(t==='مدير');
+ var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
+ TP_MGR=(m==='1')||(m==='2')||(t==='رضا')||(t==='مدير')||(t==='لبنى');
+ if(m==='2'||t==='لبنى')TP_MGR_NAME='لبنى';
  if(!TP_MGR&&t)TP_PAGE=tpPageOf(t)||{id:'x'+tpNorm(t),n:t,d:(q.get('d')||'').trim(),s:(q.get('s')||'').trim(),stages:TP_G5};
 })();
 function tpPageRows(p){var out=[];p.stages.forEach(function(st){(p.subs||['']).forEach(function(sb){out.push({st:st,sb:sb})})});return out}
@@ -348,8 +349,8 @@ function tpMsg(){
 (function(){
  var who=document.getElementById('who');
  if(TP_MGR){
-  who.innerHTML='أ. رضا — مدير المدارس<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة والقسم لعرض طلباتهم</span>';
-  document.title='طلبات المدارس — المحترف';
+  who.innerHTML='أ. '+TP_MGR_NAME+' — مدير المدارس<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة والقسم لعرض طلباتهم</span>';
+  document.title='طلبات المدارس — أ. '+TP_MGR_NAME;
   document.getElementById('send').style.display='none';
   var hh=document.getElementById('hint');if(hh)hh.style.display='none';
   var bt=document.createElement('div');bt.id='byTeacher';bt.className='card';bt.style.marginTop='12px';
