@@ -144,6 +144,9 @@ function tpIso(v){
  var d=new Date(s);return isNaN(d.getTime())?'':d.toISOString();
 }
 function tpFmtTs(v){var i=tpIso(v);if(!i)return '';var d=new Date(i);return d.toLocaleDateString('ar-KW',{day:'2-digit',month:'2-digit'})+' - '+d.toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}
+var TP_K='';
+var TP_DELIV={};
+function tpDelivOf(){return null}
 var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1;
 (function(){
  var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
@@ -392,10 +395,18 @@ function tpMgrTable(){
 });
  var sel=TP_ENT.filter(tpMatch);
  var sumQ=0;sel.forEach(function(e){sumQ+=e.q});
+ var totNeed=sumQ;
  document.getElementById('sumReq').textContent='—';
  document.getElementById('sumDone').textContent=sumQ;
  var mt=document.getElementById('sumMoney');
  if(mt){mt.style.display='';mt.innerHTML='<span style="font-size:12px">إجمالي المبلغ (ورقة 0.006 + تغليف 0.100 للنسخة)</span><b style="white-space:nowrap;font-size:15px">'+tpMoneyFmt(tpMoney(sel))+'</b>'}
+ var totDeliv=0;
+ if(TP_K)sel.forEach(function(e){var dd=tpDelivOf(e.st,e.sb);if(dd)totDeliv+=Number(dd.got)||0});
+ var rem=totNeed-totDeliv;
+ var pkb=document.getElementById('sumPkg');
+ if(pkb){pkb.style.display='';pkb.innerHTML='<div>إجمالي المطلوب<b>'+totNeed+'</b></div>'
+  +'<div>إجمالي المتسلّم<b style="color:#166534">'+(TP_K?totDeliv:'—')+'</b></div>'
+  +'<div>المتبقي<b style="color:'+(rem>0?'#b91c1c':'#166534')+'">'+(TP_K?rem:'—')+'</b></div>'}
  var bt=document.getElementById('byTeacher');
  if(bt){
   var rowsHtml='';
@@ -403,10 +414,12 @@ function tpMgrTable(){
    if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
    if(TP_SUBJ&&p.d!==TP_SUBJ&&!(tpSubsOfPage(p).indexOf(TP_SUBJ)>=0))return;
    var mine=sel.filter(function(e){return e.p===p});if(!mine.length)return;
-   var q=0;mine.forEach(function(e){q+=e.q});
-   rowsHtml+='<tr><td style="text-align:right;padding-right:10px">أ. '+esc(p.n)+' <span style="font-size:11px;color:#8a99ad">'+esc(p.s)+'</span></td><td><b>'+q+'</b></td><td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(tpMoney(mine))+'</td></tr>';
+   var q=0,dv=0;mine.forEach(function(e){q+=e.q;var dd=TP_K?tpDelivOf(e.st,e.sb):null;if(dd)dv+=Number(dd.got)||0});
+   rowsHtml+='<tr><td style="text-align:right;padding-right:10px">أ. '+esc(p.n)+' <span style="font-size:11px;color:#8a99ad">'+esc(p.s)+'</span></td><td><b>'+q+'</b></td>'
+    +'<td style="color:#166534">'+(TP_K?dv:'—')+'</td><td style="color:'+((q-dv)>0?'#b91c1c':'#166534')+'">'+(TP_K?(q-dv):'—')+'</td>'
+    +'<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(tpMoney(mine))+'</td></tr>';
   });
-  bt.innerHTML=rowsHtml?'<div style="padding:8px 10px 4px;font-size:12.5px;color:#42566f;background:#f8fafd;border-top:1px solid #e6edf5">إجمالي كل مدرس</div><table style="font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">المدرس</th><th style="background:#eef3fa">العدد</th><th style="background:#eef3fa">المبلغ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>':'';
+  bt.innerHTML=rowsHtml?'<div style="padding:8px 10px 4px;font-size:12.5px;color:#42566f;background:#f8fafd;border-top:1px solid #e6edf5">إجمالي كل مدرس</div><table style="font-size:12px"><thead><tr><th style="text-align:right;background:#eef3fa">المدرس</th><th style="background:#eef3fa">مطلوب</th><th style="background:#eef3fa">متسلّم</th><th style="background:#eef3fa">متبقي</th><th style="background:#eef3fa">المبلغ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>':'';
  }
 }
 function tpParse(resp){
