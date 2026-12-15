@@ -153,7 +153,7 @@ function tpDetails(st){
   h+='<table style="width:100%;font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">التاريخ</th><th style="background:#eef3fa">العدد</th>'+(showM?'<th style="background:#eef3fa">المبلغ</th>':'')+'</tr></thead><tbody>';
   arr.forEach(function(x){
    h+='<tr><td style="text-align:right;padding-right:10px">'+esc(tpFmtTs(x.ts)||'—')+'</td><td><b>'+(x.q||'')+'</b></td>';
-   if(showM)h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(x.amt)+'</td>';
+   if(showM)h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(x.amt)+(x.pkg?' <span style="font-size:10.5px;color:#8a5a00">(تغليف)</span>':'')+'</td>';
    h+='</tr>';
   });
   h+='</tbody></table>';
@@ -203,7 +203,7 @@ function tpTotals(){
  var dsum=0;TP_STAGES.forEach(function(st,i){var e=document.getElementById('d_'+i);var v=(TP_DONE[st]||0);dsum+=v;if(e){e.textContent=v||'—';e.className='cnt'+(v?'':' zero')}});
  document.getElementById('sumDone').textContent=dsum;
  var mt=document.getElementById('sumMoney');
- if(mt){if(TP_MGR){mt.style.display='';mt.innerHTML='<span>إجمالي المبلغ (0.006 د.ك للورقة + 0.100 د.ك تغليف للنسخة)</span><b>'+tpMoneyFmt(TP_MONEY)+'</b>'}else{mt.style.display='none'}}
+ if(mt){if(TP_MGR){mt.style.display='';mt.innerHTML='<span style="font-size:12px">إجمالي المبلغ (ورقة 0.006 + تغليف 0.100 للنسخة)</span><b style="white-space:nowrap;font-size:15px">'+tpMoneyFmt(TP_MONEY)+'</b>'}else{mt.style.display='none'}}
  var box=document.getElementById('rows');
  if(box)box.querySelectorAll('.detrow').forEach(function(r){
   var st=r.getAttribute('data-det'),cell=r.querySelector('td');
@@ -223,6 +223,7 @@ function tpParse(resp){
  var isSub=function(h){return /^(ال)?ماده/.test(h)},isGrade=function(h){return /^(ال)?(مرحله|صف)/.test(h)},isQty=function(h){return /نسخ|كميه|عدد/.test(h)&&!/اوراق/.test(h)};
  var tIdx=-1;for(var i2=0;i2<header.length;i2++){if(/مدرس|معلم/.test(header[i2])){tIdx=i2;break}}
  var shIdx=-1;for(var i4=0;i4<header.length;i4++){if(/اوراق/.test(header[i4])&&!/تصوير/.test(header[i4])){shIdx=i4;break}}
+ var pIdx=-1;for(var i5=0;i5<header.length;i5++){if(/تغليف/.test(header[i5])){pIdx=i5;break}}
  var subIdx=[];for(var i0=0;i0<header.length;i0++){if(isSub(header[i0]))subIdx.push(i0)}
  var blocks=[];subIdx.forEach(function(s,n){
   var end=(n+1<subIdx.length)?subIdx[n+1]:header.length,g=-1,q=-1;
@@ -236,14 +237,16 @@ function tpParse(resp){
   var txt=function(ix){if(ix<0||!c[ix])return '';var x=c[ix];return String(x.f!=null?x.f:(x.v!=null?x.v:'')).trim()};
   var teacher=txt(tIdx),tsRaw=(c[0]?(c[0].f!=null?String(c[0].f):(c[0].v!=null?String(c[0].v):'')):'');
   var sh=(shIdx>-1?txt(shIdx):'');
-  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,pg:sh,ts:tsRaw})});
+  var pkRaw=(pIdx>-1?txt(pIdx):'');
+  var pkg=/نعم|yes|true|✔|✓|صح|^1$|مطلوب|مطلوب تغليف/i.test(pkRaw)&&!/^لا$|^no$|^0$|غير/i.test(pkRaw);
+  blocks.forEach(function(b){var qty=txt(b.q),grade=txt(b.g);if(!qty&&!grade)return;out.push({teacher:teacher,grade:grade,qty:qty,pg:sh,ts:tsRaw,pkg:pkg})});
  }
  return out;
 }
 var TP_ROWS={};
 var TP_RATE=0.006;
 /* التغليف: 0.100 د.ك — مستني تحديد «لكل نسخة» ولا «لكل طلب» قبل ما يدخل الحساب */
-var TP_PKG=0.100,TP_PKG_MODE='copy'; /* 100 فلس لكل نسخة — مؤكد من المستخدم */
+var TP_PKG=0.100; /* 100 فلس لكل نسخة — بس للطلبات اللي عمود «تغليف» فيها = نعم */
 function tpCalc(name){
  var out={done:{},rows:{},money:0};
  if(!name)return out;
@@ -254,10 +257,11 @@ function tpCalc(name){
   var st=tpStageOf(r.grade||'');if(!st)return;
   var q=Number(String(r.qty||'').replace(/[^\d]/g,''))||0;
   var pg=Number(String(r.pg||'').replace(/[^\d]/g,''))||0;
-  var amt=Math.round((q*pg*TP_RATE+(TP_PKG?q*TP_PKG:0))*1000)/1000;
+  var pkg=!!r.pkg;
+  var amt=Math.round((q*pg*TP_RATE+(pkg?q*TP_PKG:0))*1000)/1000;
   out.done[st]=(out.done[st]||0)+q;
   out.money=Math.round((out.money+amt)*1000)/1000;
-  (out.rows[st]=out.rows[st]||[]).push({ts:r.ts||'',q:q,pg:pg,amt:amt});
+  (out.rows[st]=out.rows[st]||[]).push({ts:r.ts||'',q:q,pg:pg,amt:amt,pkg:pkg});
  });
  return out;
 }
