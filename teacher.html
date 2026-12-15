@@ -53,6 +53,7 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
       <div>إجمالي الذي تم تصويره<b id="sumDone">0</b></div>
     </div>
     <div class="tot" id="sumMoney" style="display:none;border-top:1px solid #e6edf5"></div>
+    <div class="tot" id="sumPkg" style="display:none;border-top:1px solid #e6edf5"></div>
   </div>
   <button class="btn" id="send" disabled>إرسال الطلب على واتساب</button>
   <p class="note" id="hint">اكتب عدد النسخ المطلوبة جنب كل مرحلة، وبعدها اضغط إرسال. الطلب يروح للمحل على واتساب.</p>
@@ -87,26 +88,31 @@ var TP_ME=TP_MGR?null:tpTeacher();
 })();
 function tpDepts(){
  var box=document.getElementById('depts');box.style.display='';
- var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">الأقسام</div>';
+ var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">الأقسام — اضغط على القسم لعرض طلباته</div>';
+ h+='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch">';
+ h+='<button type="button" class="dbtn" data-i="-1" style="flex:0 0 auto;min-width:112px;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid '+(TP_SEL===-1?'#1a5fb4':'#d7e2ef')+';background:'+(TP_SEL===-1?'#eaf2fe':'#fff')+';font-family:inherit;font-size:13px;cursor:pointer;line-height:1.35"><b style="display:block">كل الأقسام</b><span style="font-size:11.5px;color:#5b6b80">الإجمالي العام</span><span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px"></span></button>';
  TP_TEACHERS.forEach(function(t,i){
-  h+='<button type="button" class="dbtn" data-i="'+i+'" style="display:block;width:100%;text-align:right;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid #d7e2ef;background:#fff;font-family:inherit;font-size:14px;cursor:pointer">'
-   +'<span style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
-   +'<span><b>'+esc(t.d)+'</b><span style="color:#5b6b80;font-size:12.5px"> — أ. '+esc(t.n)+'</span></span>'
-   +'<span style="display:flex;align-items:center;gap:8px;white-space:nowrap"><span class="dsum" style="color:#166534;font-weight:bold"></span><span style="color:#1a5fb4;font-weight:bold">›</span></span>'
-   +'</span></button>';
+  var on=(i===TP_SEL);
+  h+='<button type="button" class="dbtn" data-i="'+i+'" style="flex:0 0 auto;min-width:118px;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid '+(on?'#1a5fb4':'#d7e2ef')+';background:'+(on?'#eaf2fe':'#fff')+';font-family:inherit;font-size:13px;cursor:pointer;line-height:1.35">'
+   +'<b style="display:block">'+esc(t.d)+'</b>'
+   +'<span style="font-size:11.5px;color:#5b6b80">أ. '+esc(t.n)+'</span>'
+   +'<span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px"></span>'
+   +'</button>';
  });
+ h+='</div>';
  box.innerHTML=h;
  box.querySelectorAll('.dbtn').forEach(function(b){
   var i=Number(b.getAttribute('data-i'));
-  var c=tpCalc(TP_TEACHERS[i].n);
+  var c=tpCalc(i<0?'__ALL__':TP_TEACHERS[i].n);
   var sp=b.querySelector('.dsum');
-  if(sp)sp.textContent=c.money?tpMoneyFmt(c.money):'';
+  if(sp)sp.textContent=c.money?tpMoneyFmt(c.money):'—';
   b.onclick=function(){tpDeptSelect(i)};
  });
 }
 function tpDeptSelect(i){
- TP_SEL=i;var t=TP_TEACHERS[i];TP_ME={n:t.n,d:t.d};
- document.getElementById('who').innerHTML='أ. رضا — مدير مدرسة السيف<br><span style="font-size:12px;color:#9fb8d6">قسم '+esc(t.d)+' — أ. '+esc(t.n)+'</span>';
+ TP_SEL=i;
+ if(i<0){TP_ME={n:'__ALL__',d:''};document.getElementById('who').innerHTML='أ. رضا — مدير مدرسة السيف<br><span style="font-size:12px;color:#9fb8d6">كل الأقسام</span>';}
+ else{var t=TP_TEACHERS[i];TP_ME={n:t.n,d:t.d};document.getElementById('who').innerHTML='أ. رضا — مدير مدرسة السيف<br><span style="font-size:12px;color:#9fb8d6">قسم '+esc(t.d)+' — أ. '+esc(t.n)+'</span>';}
  var box=document.getElementById('depts');
  box.querySelectorAll('.dbtn').forEach(function(b){var on=Number(b.getAttribute('data-i'))===i;b.style.background=on?'#eaf2fe':'#fff';b.style.borderColor=on?'#1a5fb4':'#d7e2ef'});
  document.getElementById('tblCard').style.display='';
@@ -197,7 +203,7 @@ function tpTotals(){
  var dsum=0;TP_STAGES.forEach(function(st,i){var e=document.getElementById('d_'+i);var v=(TP_DONE[st]||0);dsum+=v;if(e){e.textContent=v||'—';e.className='cnt'+(v?'':' zero')}});
  document.getElementById('sumDone').textContent=dsum;
  var mt=document.getElementById('sumMoney');
- if(mt){if(TP_MGR){mt.style.display='';mt.innerHTML='<span>إجمالي المبلغ (0.006 د.ك للورقة)</span><b>'+tpMoneyFmt(TP_MONEY)+'</b>'}else{mt.style.display='none'}}
+ if(mt){if(TP_MGR){mt.style.display='';mt.innerHTML='<span>إجمالي المبلغ (0.006 د.ك للورقة + 0.100 د.ك تغليف للنسخة)</span><b>'+tpMoneyFmt(TP_MONEY)+'</b>'}else{mt.style.display='none'}}
  var box=document.getElementById('rows');
  if(box)box.querySelectorAll('.detrow').forEach(function(r){
   var st=r.getAttribute('data-det'),cell=r.querySelector('td');
@@ -236,17 +242,19 @@ function tpParse(resp){
 }
 var TP_ROWS={};
 var TP_RATE=0.006;
+/* التغليف: 0.100 د.ك — مستني تحديد «لكل نسخة» ولا «لكل طلب» قبل ما يدخل الحساب */
+var TP_PKG=0.100,TP_PKG_MODE='copy'; /* 100 فلس لكل نسخة — مؤكد من المستخدم */
 function tpCalc(name){
  var out={done:{},rows:{},money:0};
  if(!name)return out;
- var me=tpNorm(name);
+ var all=(name==='__ALL__'),me=all?'':tpNorm(name);
  TP_ALL.forEach(function(r){
   var tt=tpNorm(r.teacher||'');
-  if(!tt||(tt.indexOf(me)<0&&me.indexOf(tt)<0))return;
+  if(!all&&(!tt||(tt.indexOf(me)<0&&me.indexOf(tt)<0)))return;
   var st=tpStageOf(r.grade||'');if(!st)return;
   var q=Number(String(r.qty||'').replace(/[^\d]/g,''))||0;
   var pg=Number(String(r.pg||'').replace(/[^\d]/g,''))||0;
-  var amt=Math.round(q*pg*TP_RATE*1000)/1000;
+  var amt=Math.round((q*pg*TP_RATE+(TP_PKG?q*TP_PKG:0))*1000)/1000;
   out.done[st]=(out.done[st]||0)+q;
   out.money=Math.round((out.money+amt)*1000)/1000;
   (out.rows[st]=out.rows[st]||[]).push({ts:r.ts||'',q:q,pg:pg,amt:amt});
