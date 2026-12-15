@@ -125,11 +125,15 @@ function tpSubMatch(raw,list){
  return best;
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var TP_PGMF={};
+try{TP_PGMF=JSON.parse(localStorage.getItem('tpPgmf')||'{}')||{}}catch(e){TP_PGMF={}}
+function tpPgmfSave(){try{localStorage.setItem('tpPgmf',JSON.stringify(TP_PGMF))}catch(e){}}
+function tpPgmfKey(p,st,sb){return (p?p.s:'')+'|'+st+'|'+(sb||'')}
 var TP_PKGF={};
 try{TP_PKGF=JSON.parse(localStorage.getItem('tpPkg')||'{}')||{}}catch(e){TP_PKGF={}}
 function tpPkgSave(){try{localStorage.setItem('tpPkg',JSON.stringify(TP_PKGF))}catch(e){}}
 function tpPkgKeyOf(p,st,sb,ts){return (p?p.id:'')+'|'+st+'|'+(sb||'')+'|'+(ts||'')}
-function tpMoneyFmt(v){return (Math.round((Number(v)||0)*1000)/1000).toFixed(3)+' د.ك'}
+function tpMoneyFmt(v){if(v===null||v===undefined)return '—';return (Math.round((Number(v)||0)*1000)/1000).toFixed(3)+' د.ك'}
 function tpM(v){return v?tpMoneyFmt(v):'—'}
 function tpNum(v){return Number(String(v==null?'':v).replace(/[^\d]/g,''))||0}
 function tpIso(v){
@@ -167,17 +171,19 @@ function tpEntries(){
   var hasSubs=tpHasSubs(p);
   var subj=hasSubs?(tpSubMatch(r.subj,tpSubsOfPage(p))||tpNorm(r.subj)):(p.d||'');
   if(hasSubs&&!subj)return;
-  var q=tpNum(r.qty),pg=tpNum(r.pg);
+  var q=tpNum(r.qty);
+  var pgk=tpPgmfKey(p,st,(hasSubs?subj:''));
+  var pg=tpNum(r.pg)||Number(TP_PGMF[pgk])||0;
   var pk=tpPkgKeyOf(p,st,(hasSubs?subj:''),r.ts||'');
   var pkg=!!TP_PKGF[pk];
-  var amt=Math.round((q*pg*TP_RATE+(pkg?q*TP_PKG:0))*1000)/1000;
+  var amt=pg>0?Math.round((q*pg*TP_RATE+(pkg?q*TP_PKG:0))*1000)/1000:null;
   out.push({p:p,st:st,subj:subj,sb:(hasSubs?subj:''),q:q,pg:pg,ts:r.ts||'',amt:amt,pkg:pkg,pk:pk});
  });
  return out;
 }
 function tpInSchool(e){return TP_SCHOOL==='all'||e.p.s===TP_SCHOOL}
 function tpMatch(e){return tpInSchool(e)&&(!TP_SUBJ||e.subj===TP_SUBJ)}
-function tpMoney(arr,f){var t=0;arr.forEach(function(e){if(!f||f(e))t+=Number(e.amt)||0});return Math.round(t*1000)/1000}
+function tpMoney(arr,f){var t=0,any=false;arr.forEach(function(e){if((!f||f(e))&&e.amt!=null){t+=Number(e.amt)||0;any=true}});return any?Math.round(t*1000)/1000:null}
 function tpKey(){return 'tpReq:'+(TP_PAGE?TP_PAGE.id:'x')}
 function tpGetReq(){try{return JSON.parse(localStorage.getItem(tpKey())||'{}')}catch(e){return {}}}
 function tpSaveReq(o){try{localStorage.setItem(tpKey(),JSON.stringify(o))}catch(e){}}
@@ -199,7 +205,7 @@ function tpDetails(st,sb){
    h+='<tr><td style="text-align:right;padding-right:10px">'+esc(tpFmtTs(x.ts)||'—')+'</td><td><b>'+(x.q||'')+'</b></td>';
    if(TP_MGR){
     h+='<td><button type="button" class="pkgbtn" data-pk="'+esc(x.pk||'')+'" data-on="'+(x.pkg?'1':'0')+'" style="padding:4px 8px;border-radius:7px;border:1px solid '+(x.pkg?'#8a5a00':'#c7d4e4')+';background:'+(x.pkg?'#fff7e6':'#fff')+';color:'+(x.pkg?'#8a5a00':'#5b6b80')+';font-family:inherit;font-size:11px;cursor:pointer">'+(x.pkg?'نعم':'لا')+'</button></td>';
-    h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+tpMoneyFmt(x.amt)+'</td>';
+    h+='<td style="color:#166534;font-weight:bold;white-space:nowrap">'+(x.amt==null?'<span style="color:#9aa9bb">—</span>':tpMoneyFmt(x.amt))+'</td>';
    }
    h+='</tr>';
   });
@@ -349,7 +355,7 @@ function tpMgrTable(){
   var small=(TP_SCHOOL==='all')?' <span style="font-size:10.5px;color:#8a99ad">'+esc(g.s)+'</span>':'';
   if(!withSubs){
    h+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(g.st)+small+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
-    +'<td><span style="color:#9aa9bb">—</span></td>'
+    +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey({s:g.s},g.st,''))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey({s:g.s},g.st,'')]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
     +'<td><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td></tr>';
    h+='<tr class="detrow" data-det="'+esc(fk)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(g.st,'')+'</td></tr>';
    return;
@@ -361,6 +367,7 @@ function tpMgrTable(){
    var k=tpRowKey(g.st,sb),d=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p.s===g.s&&e.st===g.st&&e.sb===sb)d+=e.q});
    h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
     +'<td><span style="color:#9aa9bb">—</span></td>'
+    +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey({s:g.s},g.st,sb))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey({s:g.s},g.st,sb)]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
     +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td></tr>';
    h+='<tr class="detrow" data-det="'+esc(k)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(g.st,sb)+'</td></tr>';
   });
@@ -369,6 +376,11 @@ function tpMgrTable(){
  box.querySelectorAll('.stgbtn').forEach(function(b){b.onclick=function(){
   var k=b.getAttribute('data-k'),row=box.querySelector('.detrow[data-det="'+k+'"]');if(!row)return;
   var open=row.style.display!=='none';row.style.display=open?'none':'';b.querySelector('span').textContent=open?'▾':'▴';
+ }});
+ box.querySelectorAll('.pgf').forEach(function(inp){inp.oninput=function(){
+  var g=inp.getAttribute('data-g'),v=inp.value.replace(/[^0-9]/g,'');inp.value=v;
+  if(v&&Number(v)>0)TP_PGMF[g]=Number(v);else delete TP_PGMF[g];
+  tpPgmfSave();TP_ENT=tpEntries();tpMgrTable();
  }});
  box.querySelectorAll('.pkgbtn').forEach(function(b){b.onclick=function(ev){
   ev.stopPropagation();
@@ -467,6 +479,7 @@ function tpMsg(){
    window.location.href='https://wa.me/'+TP_SHOP+'?text='+encodeURIComponent(tpMsg());
   };
  }
+ if(TP_MGR){var ths=document.querySelectorAll('#tblCard thead th');if(ths&&ths.length>=3){ths[1].textContent='أوراق';ths[2].textContent='تم تصويره'}}
  if(TP_MGR||TP_PAGE){if(!TP_MGR)tpBuildPage();tpFetch()}
 })();
 
