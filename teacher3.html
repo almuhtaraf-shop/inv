@@ -713,29 +713,35 @@ function tpMgrRows(){
  out.sort(function(a,b){return TP_ORDER.indexOf(a.st)-TP_ORDER.indexOf(b.st)});
  return out;
 }
-function tpChip(label,sub,val,on,act){
+function tpCopies(filterFn){
+ var s=0;TP_ENT.forEach(function(e){if(filterFn&&!filterFn(e))return;s+=Number(e.q)||0});
+ return s;
+}
+function tpChip(label,sub,val,on,act,copies){
  return '<button type="button" class="dbtn" data-act="'+esc(act)+'" style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid '+(on?'#1a5fb4':'#d7e2ef')+';background:'+(on?'#eaf2fe':'#fff')+';font-family:inherit;font-size:13px;cursor:pointer;line-height:1.35">'
   +'<b style="display:block">'+esc(label)+'</b>'+(sub?'<span style="font-size:11.5px;color:#5b6b80">'+esc(sub)+'</span>':'')
-  +'<span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px">'+esc(val)+'</span></button>';
+  +'<span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px">'+esc(val)+'</span>'
+  +(copies!=null?'<span style="display:block;color:#42566f;font-size:11.5px">'+esc(String(copies))+' مذكرة</span>':'')
+  +'</button>';
 }
 function tpMgrBuild(){
  var box=document.getElementById('depts');box.style.display='';
  var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">المدرسة</div>';
  if(TP_MSCOPE){
-  h+='<div style="display:flex;gap:8px;padding-bottom:6px"><span style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid #1a5fb4;background:#eaf2fe;font-family:inherit;font-size:13px;line-height:1.35"><b style="display:block">مدرسة '+esc(TP_MSCOPE)+'</b><span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px">'+esc(tpM(tpMoney(TP_ENT,tpInSchool)))+'</span></span></div>';
+  h+='<div style="display:flex;gap:8px;padding-bottom:6px"><span style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid #1a5fb4;background:#eaf2fe;font-family:inherit;font-size:13px;line-height:1.35"><b style="display:block">مدرسة '+esc(TP_MSCOPE)+'</b><span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px">'+esc(tpM(tpMoney(TP_ENT,tpInSchool)))+'</span><span style="display:block;color:#42566f;font-size:11.5px">'+tpCopies(tpInSchool)+' مذكرة</span></span></div>';
  }else{
   h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
-  h+=tpChip('كل المدارس','',tpM(tpMoney(TP_ENT)),TP_SCHOOL==='all','sch:all');
+  h+=tpChip('كل المدارس','',tpM(tpMoney(TP_ENT)),TP_SCHOOL==='all','sch:all',tpCopies(null));
   TP_SCHOOLS.forEach(function(sc){
-   h+=tpChip('مدرسة '+sc,'',tpM(tpMoney(TP_ENT,function(e){return e.p.s===sc})),TP_SCHOOL===sc,'sch:'+sc);
+   h+=tpChip('مدرسة '+sc,'',tpM(tpMoney(TP_ENT,function(e){return e.p.s===sc})),TP_SCHOOL===sc,'sch:'+sc,tpCopies(function(e){return e.p.s===sc}));
   });
   h+='</div>';
  }
  h+='<div style="font-size:12.5px;color:#42566f;margin:'+(TP_MSCOPE?'4px':'10px')+' 2px 6px">القسم (المادة) — اضغط لعرض قسم لوحده</div>';
  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
- h+=tpChip('كل الأقسام','الإجمالي العام',tpM(tpMoney(TP_ENT,tpInSchool)),TP_SUBJ==='','sub:');
+ h+=tpChip('كل الأقسام','الإجمالي العام',tpM(tpMoney(TP_ENT,tpInSchool)),TP_SUBJ==='','sub:',tpCopies(tpInSchool));
  tpMgrSubjects().forEach(function(sb){
-  h+=tpChip(sb,'',tpM(tpMoney(TP_ENT,function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)})),TP_SUBJ===sb,'sub:'+sb);
+  h+=tpChip(sb,'',tpM(tpMoney(TP_ENT,function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)})),TP_SUBJ===sb,'sub:'+sb,tpCopies(function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)}));
  });
  h+='</div>';
  var sch=TP_MSCOPE||TP_SCHOOL;
@@ -891,7 +897,7 @@ function tpMgrTable(){
  document.getElementById('sumReq').textContent='—';
  document.getElementById('sumDone').textContent=sumQ;
  var mt=document.getElementById('sumMoney');
- if(mt){mt.style.display='';mt.innerHTML='<span style="font-size:12px">إجمالي المبلغ (ورقة 0.006 + تغليف 0.100 للنسخة)</span><b style="white-space:nowrap;font-size:15px">'+tpMoneyFmt(tpMoney(sel))+'</b>'}
+ if(mt){mt.style.display='';mt.innerHTML='<span style="font-size:12px">إجمالي المذكرات <b style="font-size:14px">'+sumQ+'</b> — إجمالي المبلغ (ورقة 0.006 + تغليف 0.100 للنسخة)</span><b style="white-space:nowrap;font-size:15px">'+tpMoneyFmt(tpMoney(sel))+'</b>'}
  var totDeliv=0;
  if(TP_K)sel.forEach(function(e){var dd=tpDelivOf(e.st,e.sb);if(dd)totDeliv+=Number(dd.got)||0});
  var rem=totNeed-totDeliv;
