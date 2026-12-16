@@ -876,7 +876,7 @@ function tpMgrTable(){
    });
    if(!rowsN)return;
    TP_ENT.forEach(function(e){if(e.p===p&&tpMatch(e)){pc+=Number(e.q)||0;pa+=Number(e.amt)||0}});
-   var openIt=!!TP_TCH||!!TP_SUBJ;
+   var openIt=!!TP_TCH;
    h+='<tr class="teachsec"><td colspan="4" style="background:#eef3fa;border-top:1px solid #c7d4e4;text-align:right;padding:8px 10px;font-size:13px;font-weight:bold;color:#14243a">أ. '+esc(p.n)
     +'<span style="display:block;font-weight:normal;font-size:11.5px;color:#42566f;margin-top:2px">'+esc(p.d||'')+' — إجمالي المبلغ <b style="color:#166534">'+tpMoneyFmt(pa)+'</b> — إجمالي المذكرات <b style="color:#14243a">'+pc+'</b></span></td></tr>';
    if(openIt)h+=body;
