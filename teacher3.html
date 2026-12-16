@@ -324,7 +324,7 @@ function tpVchParse(resp){
 }
 function tpVchFetch(){
  var s=document.createElement('script'),done=false;
- window.__tpVch=function(resp){done=true;try{TP_VCH=tpVchParse(resp);tpVchRender()}catch(e){}finally{if(s.parentNode)s.parentNode.removeChild(s)}};
+ window.__tpVch=function(resp){done=true;try{TP_VCH=tpVchParse(resp);tpVchRender();if(TP_MGR){tpMgrTable()}else if(TP_PAGE){tpBuildPage()}}catch(e){}finally{if(s.parentNode)s.parentNode.removeChild(s)}};
  s.onerror=function(){if(s.parentNode)s.parentNode.removeChild(s)};
  s.src=TP_VCHFEED+'&t='+Date.now();
  document.head.appendChild(s);
