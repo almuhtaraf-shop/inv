@@ -717,6 +717,61 @@ function tpMsg(){
  var head='طلب تصوير — أ. '+TP_PAGE.n+(TP_PAGE.d?' — قسم '+TP_PAGE.d:'')+' — مدرسة '+TP_PAGE.s;
  return head+'\n'+lines.join('\n');
 }
+function tpOrdInit(){
+ var card=document.createElement('div');card.className='card';card.id='ordCard';card.style.marginTop='12px';
+ var opts='';TP_PAGES.forEach(function(p){opts+='<option value="'+esc(p.n)+'">'+esc(p.n)+' — '+esc(p.s||'')+'</option>'});
+ card.innerHTML='<div style="font-weight:bold;margin-bottom:8px">إدخال طلب مدرس — اللي اتصوّر فعلاً</div>'
+  +'<div style="margin-bottom:8px"><select id="ordT" style="padding:8px;border-radius:8px;border:1px solid #cbd6e4;font-family:inherit;font-size:13px">'+opts+'</select></div>'
+  +'<div id="ordRows"></div>'
+  +'<button class="btn" id="ordSave" style="margin-top:10px">حفظ الطلب</button>'
+  +'<div class="note" id="ordMsg" style="display:none"></div>';
+ var vc=document.getElementById('vchCard');
+ if(vc&&vc.parentNode)vc.parentNode.insertBefore(card,vc.nextSibling);
+ document.getElementById('ordT').onchange=tpOrdBuild;
+ document.getElementById('ordSave').onclick=tpOrdSave;
+ tpOrdBuild();
+}
+function tpOrdBuild(){
+ var sel=document.getElementById('ordT'),box=document.getElementById('ordRows');
+ if(!sel||!box)return;
+ var p=tpPageOf(sel.value);if(!p){box.innerHTML='';return}
+ var rows=tpPageRows(p);
+ var h='<table style="font-size:12.5px"><thead><tr><th style="text-align:right;background:#eef3fa">المرحلة</th>'
+  +(tpHasSubs(p)?'<th style="background:#eef3fa">المادة</th>':'')
+  +'<th style="background:#eef3fa">الكمية</th></tr></thead><tbody>';
+ rows.forEach(function(r){
+  h+='<tr><td>'+esc(r.st)+'</td>'+(tpHasSubs(p)?'<td>'+esc(r.sb)+'</td>':'')
+   +'<td><input class="ordf" type="number" min="0" inputmode="numeric" data-st="'+esc(r.st)+'" data-sb="'+esc(r.sb||'')+'" style="width:80px;padding:6px;border-radius:7px;border:1px solid #cbd6e4;text-align:center;font-family:inherit"></td></tr>';
+ });
+ box.innerHTML=h+'</tbody></table>';
+}
+function tpOrdSave(){
+ var sel=document.getElementById('ordT'),msg=document.getElementById('ordMsg'),btn=document.getElementById('ordSave');
+ if(!sel)return;
+ var name=sel.value,items=[];
+ Array.prototype.forEach.call(document.querySelectorAll('.ordf'),function(inp){
+  var v=Number(inp.value)||0;
+  if(v>0)items.push({stage:inp.getAttribute('data-st'),subject:inp.getAttribute('data-sb')||'',copies:v});
+ });
+ if(!items.length){alert('اكتب الكميات الأول');return}
+ btn.disabled=true;
+ if(msg){msg.style.display='';msg.textContent='ببعت الطلب...'}
+ var done=false;
+ window.__tpOrd=function(resp){
+  done=true;btn.disabled=false;
+  if(resp&&resp.ok){
+   if(msg)msg.textContent='تم حفظ طلب أ. '+name+' ('+items.length+' سطر)';
+   Array.prototype.forEach.call(document.querySelectorAll('.ordf'),function(inp){inp.value=''});
+   tpFetch();
+  }else{
+   if(msg)msg.textContent='مش قادر أحفظ الطلب — جرّب تاني';
+  }
+ };
+ var qs='k='+encodeURIComponent(TP_TOK[name]||'')+'&a=order&items='+encodeURIComponent(JSON.stringify(items))+'&callback=__tpOrd&t='+Date.now();
+ var sc=document.createElement('script');sc.src=TP_EXEC+'?'+qs;
+ sc.onerror=function(){if(!done){btn.disabled=false;if(msg)msg.textContent='النت قطع — جرّب تاني'}};
+ document.head.appendChild(sc);
+}
 (function(){
  var who=document.getElementById('who');
  if(TP_MGR){
@@ -731,6 +786,7 @@ function tpMsg(){
   var vc=document.createElement('div');vc.id='vchCard';vc.className='card';vc.style.marginTop='12px';
   bt.parentNode.insertBefore(vc,bt.nextSibling);
   tpVchFetch();
+  tpOrdInit();
  } else if(TP_PAGE){
   who.innerHTML='أ. '+esc(TP_PAGE.n)+(TP_SECT?' — قسم '+esc(TP_SECT):(TP_PAGE.d?' — '+esc(TP_PAGE.d):''))+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة '+esc(TP_PAGE.s)+'</span>';
   document.title='طلب تصوير — أ. '+TP_PAGE.n;
