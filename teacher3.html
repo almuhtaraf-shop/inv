@@ -220,13 +220,13 @@ function tpFmtTs(v){var i=tpIso(v);if(!i)return '';var d=new Date(i);return d.to
 var TP_K='';
 var TP_DELIV={};
 function tpDelivOf(){return null}
-var TP_MGR=false,TP_MGR_NAME='رضا',TP_MGR_TITLE={'رضا':'مدير المرحلة الثانوية','لبنى':'مدير المدارس'},TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1,TP_TCH='';
+var TP_MGR=false,TP_MGR_NAME='رضا',TP_MGR_TITLE={'رضا':'مدير المرحلة الثانوية','لبنى':'السكرتير العام لمدارس السيف والسفر','إيهاب':'مدير المرحلة المتوسطة'},TP_MGR_PFX={'رضا':'الأستاذ ','لبنى':'أبلة ','إيهاب':'الأستاذ '},TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1,TP_TCH='';
 var TP_MSCOPE='';
 (function(){
  var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
- TP_MGR=(m==='1')||(m==='2')||(t==='رضا')||(t==='مدير')||(t==='لبنى');
+ TP_MGR=(m==='1')||(m==='2')||(m==='3')||(t==='رضا')||(t==='مدير')||(t==='لبنى')||(t==='إيهاب');
  if(m==='2'||t==='لبنى')TP_MGR_NAME='لبنى';
- if(TP_MGR&&TP_MGR_NAME==='رضا')TP_MSCOPE='السيف';
+ if(m==='3'||t==='إيهاب')TP_MGR_NAME='إيهاب';
  if(TP_MGR&&!TP_MSCOPE)TP_SCHOOL=TP_SCHOOLS[0];
  if(!TP_MGR&&t)TP_PAGE=tpPageOf(t)||{id:'x'+tpNorm(t),n:t,d:(q.get('d')||'').trim(),s:(q.get('s')||'').trim(),stages:TP_G5};
 })();
@@ -1161,8 +1161,8 @@ function tpOrdSave(){
 (function(){
  var who=document.getElementById('who');
  if(TP_MGR){
-  who.innerHTML='أ. '+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس')+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة لعرض طلباتهم</span>';
-  document.title='طلبات المدارس — أ. '+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس');
+  who.innerHTML=(TP_MGR_PFX[TP_MGR_NAME]||'الأستاذ ')+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس')+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة لعرض طلباتهم</span>';
+  document.title='طلبات المدارس — '+(TP_MGR_PFX[TP_MGR_NAME]||'الأستاذ ')+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس');
   document.getElementById('send').style.display='none';
   var hh=document.getElementById('hint');if(hh)hh.style.display='none';
   var bt=document.createElement('div');bt.id='byTeacher';bt.className='card';bt.style.marginTop='12px';
