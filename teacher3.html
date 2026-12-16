@@ -227,6 +227,7 @@ var TP_MSCOPE='';
  TP_MGR=(m==='1')||(m==='2')||(t==='رضا')||(t==='مدير')||(t==='لبنى');
  if(m==='2'||t==='لبنى')TP_MGR_NAME='لبنى';
  if(TP_MGR&&TP_MGR_NAME==='رضا')TP_MSCOPE='السيف';
+ if(TP_MGR&&!TP_MSCOPE)TP_SCHOOL=TP_SCHOOLS[0];
  if(!TP_MGR&&t)TP_PAGE=tpPageOf(t)||{id:'x'+tpNorm(t),n:t,d:(q.get('d')||'').trim(),s:(q.get('s')||'').trim(),stages:TP_G5};
 })();
 var TP_SECT='';try{TP_SECT=(new URLSearchParams(location.search).get('s')||'').trim()}catch(e){}
