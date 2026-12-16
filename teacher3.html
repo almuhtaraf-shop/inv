@@ -131,19 +131,19 @@ var TP_PAGES=[
   'التاسع':['اجتماعيات'],
   'العاشر':['اجتماعيات'],
   'الثاني عشر':['دستور']}},
- {id:'hala',n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15,subsBy:{
+ {id:'hala',f:1,n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15,subsBy:{
   'الأول':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الثاني':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الثالث':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الرابع':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الخامس':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات']}},
- {id:'rehab',n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14,subsBy:{
+ {id:'rehab',f:1,n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14,subsBy:{
   'الأول':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الثاني':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الثالث':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
   'الرابع':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات']}},
- {id:'ahlam',n:'أحلام',d:'الروضة',s:'السفر',stages:TP_KG,subs:['عربي','إنجليزي']},
- {id:'faten',n:'فاتن',d:'كل المواد',s:'السفر',stages:TP_G6,subsBy:{
+ {id:'ahlam',f:1,n:'أحلام',d:'الروضة',s:'السفر',stages:TP_KG,subs:['عربي','إنجليزي']},
+ {id:'faten',f:1,n:'فاتن',d:'كل المواد',s:'السفر',stages:TP_G6,subsBy:{
   'السادس':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
   'السابع':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
   'الثامن':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
@@ -720,6 +720,7 @@ function tpCopies(filterFn){
 }
 function tpNoteCount(f){var n=0;TP_ENT.forEach(function(e){if(f&&!f(e))return;if(!(Number(e.q)>0))return;n++});return n}
 function tpPaidSum(f){var s=0;TP_PAGES.forEach(function(p){if(f&&!f(p))return;s+=tpPaidOf(p)});return tpRound3(s)}
+function tpTitle(p){return (p&&p.f)?'أبلة ':'أستاذ '}
 function tpChipO(label,val,copies,cnt,on,act,due,paid){
  return '<button type="button" class="dbtn" data-act="'+esc(act)+'" style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 10px;border-radius:12px;border:1px solid '+(on?'#1a5fb4':'#d7e2ef')+';background:'+(on?'#eaf2fe':'#fff')+';font-family:inherit;font-size:13px;cursor:pointer;line-height:1.4">'
   +'<b style="display:block;margin-bottom:2px">'+esc(label)+'</b>'
@@ -747,7 +748,7 @@ function tpMgrBuild(){
   });
   ['ahlam','hala','rehab'].forEach(function(id){
    var p=tpPageById(id);if(!p)return;
-   h+=tpChipO('أبلة '+p.n,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),tpCopies(function(e){return e.p===p}),tpNoteCount(function(e){return e.p===p}),TP_TCH===p.id,'tch:'+id,tpMoney(TP_ENT,function(e){return e.p===p}),tpPaidOf(p));
+   h+=tpChipO(tpTitle(p)+p.n,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),tpCopies(function(e){return e.p===p}),tpNoteCount(function(e){return e.p===p}),TP_TCH===p.id,'tch:'+id,tpMoney(TP_ENT,function(e){return e.p===p}),tpPaidOf(p));
   });
  }
  h+='</div>';
@@ -888,7 +889,7 @@ function tpMgrTable(){
    if(!rowsN)return;
    TP_ENT.forEach(function(e){if(e.p===p&&tpMatch(e)){pc+=Number(e.q)||0;pa+=Number(e.amt)||0}});
    var openIt=!!TP_TCH;
-   h+='<tr class="teachsec"><td colspan="4" style="background:#eef3fa;border-top:1px solid #c7d4e4;text-align:right;padding:8px 10px;font-size:13px;font-weight:bold;color:#14243a">أبلة '+esc(p.n)
+   h+='<tr class="teachsec"><td colspan="4" style="background:#eef3fa;border-top:1px solid #c7d4e4;text-align:right;padding:8px 10px;font-size:13px;font-weight:bold;color:#14243a">'+esc(tpTitle(p))+esc(p.n)
     +'<span style="display:block;font-weight:normal;font-size:11.5px;color:#42566f;margin-top:2px">'+esc(p.d||'')+' — إجمالي المبلغ <b style="color:#166534">'+tpMoneyFmt(pa)+'</b> — إجمالي المذكرات <b style="color:#14243a">'+pc+'</b></span></td></tr>';
    if(openIt)h+=body;
    else h+='<tr class="teachsec" data-open="'+esc(p.id)+'" style="cursor:pointer"><td colspan="4" style="background:#f7fafd;text-align:center;padding:7px;font-size:12px;color:#1a5fb4">اضغط على اسم الأخصائية لعرض أسطرها</td></tr>';
@@ -1039,7 +1040,7 @@ function tpTermRows(kind,key){
 }
 function tpTermSection(kind,key,withPrice){
  var rows=tpTermRows(kind,key), p=tpPageById(key);
- var ttl=kind==='t'?('أبلة '+(p?p.n:'')+((p&&p.s)?' — مدرسة '+p.s:'')):('مدرسة '+key);
+ var ttl=kind==='t'?(tpTitle(p)+(p?p.n:'')+((p&&p.s)?' — مدرسة '+p.s:'')):('مدرسة '+key);
  var dd=new Date(), today=('0'+dd.getDate()).slice(-2)+'/'+('0'+(dd.getMonth()+1)).slice(-2)+'/'+dd.getFullYear();
  var tc=0,ta=0;
  rows.forEach(function(r){tc+=r.copies;ta+=r.amt});
@@ -1065,7 +1066,7 @@ function tpTermHTML(kind,key,withPrice){
   secs+=tpTermSection(kind,kk,withPrice);
   if(ii<keys.length-1)secs+='<div style="page-break-after:always;height:0"></div>';
  });
- var nm2=keys.length>1?('كل المدارس ('+keys.join(' + ')+')'):(kind==='t'?('أبلة '+((tpPageById(keys[0])||{}).n||'')):('مدرسة '+keys[0]));
+ var nm2=keys.length>1?('كل المدارس ('+keys.join(' + ')+')'):(kind==='t'?(tpTitle(tpPageById(keys[0]))+((tpPageById(keys[0])||{}).n||'')):('مدرسة '+keys[0]));
  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة نهاية الترم — '+esc(nm2)+'</title>'
  +'<style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#182536;padding:18px;margin:0}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 16px;color:#42566f}table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}th,td{border:1px solid #c7d4e4;padding:6px 4px;text-align:center;word-wrap:break-word}th{background:#eef3fa}tbody tr:last-child td{background:#f6f9fd}.sign{margin-top:34px;display:flex;justify-content:space-between;font-size:12.5px}.bar{display:flex;justify-content:flex-start;margin:0 0 14px}.pbtn{padding:10px 24px;font-size:15px;font-family:inherit;background:#1a5fb4;color:#fff;border:0;border-radius:9px;cursor:pointer}@media print{.noprint{display:none!important}body{padding:0}h1{font-size:18px}}</style></head><body>'
  +'<div class="bar noprint"><button type="button" class="pbtn" onclick="window.print()">طباعة</button></div>'
@@ -1173,8 +1174,8 @@ function tpOrdSave(){
   tpVchFetch();
   tpOrdInit();
  } else if(TP_PAGE){
-  who.innerHTML='أبلة '+esc(TP_PAGE.n)+(TP_SECT?' — قسم '+esc(TP_SECT):(TP_PAGE.d?' — '+esc(TP_PAGE.d):''))+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة '+esc(TP_PAGE.s)+'</span>';
-  document.title='طلب تصوير — أبلة '+TP_PAGE.n;
+  who.innerHTML=tpTitle(TP_PAGE)+esc(TP_PAGE.n)+(TP_SECT?' — قسم '+esc(TP_SECT):(TP_PAGE.d?' — '+esc(TP_PAGE.d):''))+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة '+esc(TP_PAGE.s)+'</span>';
+  document.title='طلب تصوير — '+tpTitle(TP_PAGE)+TP_PAGE.n;
   var tbar=document.createElement('div');tbar.style.cssText='margin:0 0 10px';
   tbar.innerHTML='<button type="button" id="termBtn" style="padding:9px 16px;font-size:13.5px;font-family:inherit;background:#fff;color:#1a5fb4;border:1px solid #1a5fb4;border-radius:9px;cursor:pointer">فاتورة نهاية الترم</button>';
   var wr=document.querySelector('.wrap');if(wr)wr.insertBefore(tbar,wr.firstChild);
