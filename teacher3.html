@@ -724,7 +724,7 @@ function tpMsg(){
 }
 function tpOrdInit(){
  var card=document.createElement('div');card.className='card';card.id='ordCard';card.style.marginTop='12px';
- var opts='';TP_PAGES.forEach(function(p){opts+='<option value="'+esc(p.n)+'">'+esc(p.n)+' — '+esc(p.s||'')+'</option>'});
+ var opts='';TP_PAGES.forEach(function(p){if(TP_MSCOPE&&p.s!==TP_MSCOPE)return;opts+='<option value="'+esc(p.n)+'">'+esc(p.n)+' — '+esc(p.s||'')+'</option>'});
  card.innerHTML='<div style="font-weight:bold;margin-bottom:8px">إدخال طلب مدرس — اللي اتصوّر فعلاً</div>'
   +'<div style="margin-bottom:8px"><select id="ordT" style="padding:8px;border-radius:8px;border:1px solid #cbd6e4;font-family:inherit;font-size:13px">'+opts+'</select></div>'
   +'<div id="ordRows"></div>'
