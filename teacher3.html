@@ -220,7 +220,7 @@ function tpFmtTs(v){var i=tpIso(v);if(!i)return '';var d=new Date(i);return d.to
 var TP_K='';
 var TP_DELIV={};
 function tpDelivOf(){return null}
-var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1;
+var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1,TP_TCH='';
 var TP_MSCOPE='';
 (function(){
  var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
@@ -744,6 +744,14 @@ function tpMgrBuild(){
   h+=tpChip(sb,'',tpM(tpMoney(TP_ENT,function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)})),TP_SUBJ===sb,'sub:'+sb,tpCopies(function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)}));
  });
  h+='</div>';
+ h+='<div style="font-size:12.5px;color:#42566f;margin:10px 2px 6px">الأخصائية — اضغط لعرض شغلها لوحده</div>';
+ h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
+ var inScope=TP_PAGES.filter(function(p){return (!TP_MSCOPE||p.s===TP_MSCOPE)&&(TP_SCHOOL==='all'||p.s===TP_SCHOOL)});
+ h+=tpChip('كل الأخصائيات','',tpM(tpMoney(TP_ENT,function(e){return tpInSchool(e)})),TP_TCH==='','tch:',tpCopies(function(e){return tpInSchool(e)}));
+ inScope.forEach(function(p){
+  h+=tpChip(p.n,p.d,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),TP_TCH===p.id,'tch:'+p.id,tpCopies(function(e){return e.p===p}));
+ });
+ h+='</div>';
  var sch=TP_MSCOPE||TP_SCHOOL;
  var schLbl=TP_MSCOPE?('مدرسة '+TP_MSCOPE):(TP_SCHOOL==='all'?('كل المدارس ('+TP_SCHOOLS.join(' + ')+')'):('مدرسة '+TP_SCHOOL));
  h+='<div style="margin-top:10px"><button type="button" id="termBtnS" style="padding:9px 16px;font-size:13.5px;font-family:inherit;background:#fff;color:#1a5fb4;border:1px solid #1a5fb4;border-radius:9px;cursor:pointer">فاتورة نهاية الترم — '+esc(schLbl)+'</button></div>';
@@ -757,7 +765,9 @@ function tpMgrBuild(){
  box.querySelectorAll('.dbtn').forEach(function(b){
   b.onclick=function(){
    var a=b.getAttribute('data-act');
-   if(a.indexOf('sch:')===0){TP_SCHOOL=a.slice(4);TP_SUBJ=''}else{TP_SUBJ=a.slice(4)}
+   if(a.indexOf('sch:')===0){TP_SCHOOL=a.slice(4);TP_SUBJ='';TP_TCH=''}
+   else if(a.indexOf('tch:')===0){TP_TCH=a.slice(4)}
+   else{TP_SUBJ=a.slice(4)}
    tpMgrBuild();tpMgrTable();
   };
  });
@@ -828,6 +838,7 @@ function tpMgrTable(){
    if(ps.length&&!ps.some(function(x){return tpSubjMatch(TP_SUBJ,x)}))return;
    if(!ps.length&&!tpSubjMatch(TP_SUBJ,p.d))return;
   }
+  if(TP_TCH&&p.id!==TP_TCH)return;
   if(!bySch[p.s]){bySch[p.s]=[];order.push(p.s)}
   bySch[p.s].push(p);
  });
@@ -869,9 +880,11 @@ function tpMgrTable(){
    });
    if(!rowsN)return;
    TP_ENT.forEach(function(e){if(e.p===p&&tpMatch(e)){pc+=Number(e.q)||0;pa+=Number(e.amt)||0}});
+   var openIt=!!TP_TCH;
    h+='<tr class="teachsec"><td colspan="4" style="background:#eef3fa;border-top:1px solid #c7d4e4;text-align:right;padding:8px 10px;font-size:13px;font-weight:bold;color:#14243a">أ. '+esc(p.n)
     +'<span style="display:block;font-weight:normal;font-size:11.5px;color:#42566f;margin-top:2px">'+esc(p.d||'')+' — إجمالي المبلغ <b style="color:#166534">'+tpMoneyFmt(pa)+'</b> — إجمالي المذكرات <b style="color:#14243a">'+pc+'</b></span></td></tr>';
-   h+=body;
+   if(openIt)h+=body;
+   else h+='<tr class="teachsec" data-open="'+esc(p.id)+'" style="cursor:pointer"><td colspan="4" style="background:#f7fafd;text-align:center;padding:7px;font-size:12px;color:#1a5fb4">اضغط على اسم الأخصائية لعرض أسطرها</td></tr>';
   });
  });
  box.innerHTML=h;
