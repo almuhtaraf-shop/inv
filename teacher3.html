@@ -715,7 +715,7 @@ function tpMgrRows(){
 }
 function tpCopies(filterFn){
  var s=0;TP_ENT.forEach(function(e){if(filterFn&&!filterFn(e))return;s+=Number(e.q)||0});
- return s;
+ return s>0?s:null;
 }
 function tpChip(label,sub,val,on,act,copies){
  return '<button type="button" class="dbtn" data-act="'+esc(act)+'" style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid '+(on?'#1a5fb4':'#d7e2ef')+';background:'+(on?'#eaf2fe':'#fff')+';font-family:inherit;font-size:13px;cursor:pointer;line-height:1.35">'
