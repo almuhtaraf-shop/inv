@@ -1081,7 +1081,7 @@ function tpOrdSave(){
   };
  }
  if(TP_MGR){var ths=document.querySelectorAll('#tblCard thead th');if(ths&&ths.length>=3){ths[1].textContent='أوراق';ths[2].textContent='تم تصويره'}}
- if(TP_MGR||TP_PAGE){if(!TP_MGR){tpSectBuild();tpBuildPage()}tpFetch()}
+ if(TP_MGR||TP_PAGE){if(!TP_MGR){tpSectBuild();tpBuildPage();tpVchFetch()}tpFetch()}
 })();
 
 </script>
