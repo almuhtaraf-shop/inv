@@ -727,30 +727,25 @@ function tpChip(label,sub,val,on,act,copies){
 }
 function tpMgrBuild(){
  var box=document.getElementById('depts');box.style.display='';
- var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">المدرسة</div>';
+ var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">المدرسة / الأخصائية — اضغط لعرض الشغل</div>';
+ h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
  if(TP_MSCOPE){
-  h+='<div style="display:flex;gap:8px;padding-bottom:6px"><span style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 12px;border-radius:12px;border:1px solid #1a5fb4;background:#eaf2fe;font-family:inherit;font-size:13px;line-height:1.35"><b style="display:block">مدرسة '+esc(TP_MSCOPE)+'</b><span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px">'+esc(tpM(tpMoney(TP_ENT,tpInSchool)))+'</span><span style="display:block;color:#42566f;font-size:11.5px">'+tpCopies(tpInSchool)+' مذكرة</span></span></div>';
+  h+=tpChip('مدرسة '+TP_MSCOPE,'',tpM(tpMoney(TP_ENT,tpInSchool)),!TP_TCH,'sch:'+TP_MSCOPE,tpCopies(tpInSchool));
  }else{
-  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
-  h+=tpChip('كل المدارس','',tpM(tpMoney(TP_ENT)),TP_SCHOOL==='all','sch:all',tpCopies(null));
   TP_SCHOOLS.forEach(function(sc){
-   h+=tpChip('مدرسة '+sc,'',tpM(tpMoney(TP_ENT,function(e){return e.p.s===sc})),TP_SCHOOL===sc,'sch:'+sc,tpCopies(function(e){return e.p.s===sc}));
+   h+=tpChip('مدرسة '+sc,'',tpM(tpMoney(TP_ENT,function(e){return e.p.s===sc})),TP_SCHOOL===sc&&!TP_TCH,'sch:'+sc,tpCopies(function(e){return e.p.s===sc}));
   });
-  h+='</div>';
+  ['ahlam','hala','rehab'].forEach(function(id){
+   var p=tpPageById(id);if(!p)return;
+   h+=tpChip(p.n,p.s,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),TP_TCH===p.id,'tch:'+id,tpCopies(function(e){return e.p===p}));
+  });
  }
- h+='<div style="font-size:12.5px;color:#42566f;margin:'+(TP_MSCOPE?'4px':'10px')+' 2px 6px">القسم (المادة) — اضغط لعرض قسم لوحده</div>';
+ h+='</div>';
+ h+='<div style="font-size:12.5px;color:#42566f;margin:10px 2px 6px">القسم (المادة) — اضغط لعرض قسم لوحده</div>';
  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
  h+=tpChip('كل الأقسام','الإجمالي العام',tpM(tpMoney(TP_ENT,tpInSchool)),TP_SUBJ==='','sub:',tpCopies(tpInSchool));
  tpMgrSubjects().forEach(function(sb){
   h+=tpChip(sb,'',tpM(tpMoney(TP_ENT,function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)})),TP_SUBJ===sb,'sub:'+sb,tpCopies(function(e){return tpInSchool(e)&&tpSubjMatch(sb,e.subj)}));
- });
- h+='</div>';
- h+='<div style="font-size:12.5px;color:#42566f;margin:10px 2px 6px">الأخصائية — اضغط لعرض شغلها لوحده</div>';
- h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
- var inScope=TP_PAGES.filter(function(p){return (!TP_MSCOPE||p.s===TP_MSCOPE)&&(TP_SCHOOL==='all'||p.s===TP_SCHOOL)});
- h+=tpChip('كل الأخصائيات','',tpM(tpMoney(TP_ENT,function(e){return tpInSchool(e)})),TP_TCH==='','tch:',tpCopies(function(e){return tpInSchool(e)}));
- inScope.forEach(function(p){
-  h+=tpChip(p.n,p.d,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),TP_TCH===p.id,'tch:'+p.id,tpCopies(function(e){return e.p===p}));
  });
  h+='</div>';
  var sch=TP_MSCOPE||TP_SCHOOL;
@@ -765,10 +760,10 @@ function tpMgrBuild(){
  };
  box.querySelectorAll('.dbtn').forEach(function(b){
   b.onclick=function(){
-   var a=b.getAttribute('data-act');
-   if(a.indexOf('sch:')===0){TP_SCHOOL=a.slice(4);TP_SUBJ='';TP_TCH=''}
-   else if(a.indexOf('tch:')===0){TP_TCH=a.slice(4)}
-   else{TP_SUBJ=a.slice(4)}
+   var act=b.getAttribute('data-act');
+   if(act.indexOf('sch:')===0){TP_SCHOOL=act.slice(4);TP_SUBJ='';TP_TCH=''}
+   else if(act.indexOf('tch:')===0){var id=act.slice(4);var p=tpPageById(id);TP_TCH=id;if(p)TP_SCHOOL=p.s;TP_SUBJ=''}
+   else{TP_SUBJ=act.slice(4)}
    tpMgrBuild();tpMgrTable();
   };
  });
