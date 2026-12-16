@@ -220,7 +220,7 @@ function tpFmtTs(v){var i=tpIso(v);if(!i)return '';var d=new Date(i);return d.to
 var TP_K='';
 var TP_DELIV={};
 function tpDelivOf(){return null}
-var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1,TP_TCH='';
+var TP_MGR=false,TP_MGR_NAME='رضا',TP_MGR_TITLE={'رضا':'مدير المرحلة الثانوية','لبنى':'مدير المدارس'},TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1,TP_TCH='';
 var TP_MSCOPE='';
 (function(){
  var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
@@ -1161,8 +1161,8 @@ function tpOrdSave(){
 (function(){
  var who=document.getElementById('who');
  if(TP_MGR){
-  who.innerHTML='أ. '+TP_MGR_NAME+' — مدير المدارس'+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة لعرض طلباتهم</span>';
-  document.title='طلبات المدارس — أ. '+TP_MGR_NAME;
+  who.innerHTML='أ. '+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس')+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة لعرض طلباتهم</span>';
+  document.title='طلبات المدارس — أ. '+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس');
   document.getElementById('send').style.display='none';
   var hh=document.getElementById('hint');if(hh)hh.style.display='none';
   var bt=document.createElement('div');bt.id='byTeacher';bt.className='card';bt.style.marginTop='12px';
