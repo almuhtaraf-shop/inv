@@ -562,6 +562,7 @@ function tpMgrTable(){
  var box=document.getElementById('rows'),h='';
  var groups=[],seen={};
  TP_PAGES.forEach(function(p){
+  if(TP_MSCOPE&&p.s!==TP_MSCOPE)return;
   if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
   var ps=tpSubsOfPage(p);
   if(TP_SUBJ){
