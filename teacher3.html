@@ -632,7 +632,7 @@ function tpBuildPage(){
    +'<td style="background:#f4f7fb"></td></tr>';
   subs.forEach(function(sb){
    var k=tpRowKey(st,sb),d=0;mine.forEach(function(e){if(e.st===st&&e.sb===sb)d+=e.q});
-   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+(tpPageForSub(g.s,g.st,sb)?' <span style="font-size:11px;color:#5a6b7d">— أ. '+esc(tpPageForSub(g.s,g.st,sb).n)+'</span>':'')+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
     +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(k)+'" value="'+esc(req[k]||'')+'"></td>'
     +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td>'
     +'<td class="rcv" style="white-space:nowrap">'+tpRecvCell(st,sb)+'</td></tr>';
@@ -852,7 +852,7 @@ function tpMgrTable(){
    +'<td style="background:#f4f7fb"><span style="color:#9aa9bb">—</span></td></tr>';
   g.subs.forEach(function(sb){
    var k=tpRowKey(g.st,sb),d=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p.s===g.s&&e.st===g.st&&e.sb===sb)d+=e.q});
-   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+(tpPageForSub(g.s,g.st,sb)?' <span style="font-size:11px;color:#5a6b7d">— أ. '+esc(tpPageForSub(g.s,g.st,sb).n)+'</span>':'')+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
     +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey({s:g.s},g.st,sb))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey({s:g.s},g.st,sb)]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
     +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td>'
     +'<td>'+tpRecvCellM(g.s,g.st,sb,tpPageForSub(g.s,g.st,sb))+'</td></tr>';
@@ -991,8 +991,9 @@ function tpTermRows(kind,key){
   if(kind==='t'&&e.p.id!==key)return;
   if(kind==='s'&&e.p.s!==key)return;
   var kk=e.st+'|'+(e.sb||'');
-  if(!map[kk]){map[kk]={st:e.st,sb:e.sb||'',copies:0,pg:0,amt:0};out.push(map[kk])}
+  if(!map[kk]){map[kk]={st:e.st,sb:e.sb||'',teacher:(e.p&&e.p.n)||'',copies:0,pg:0,amt:0};out.push(map[kk])}
   var r=map[kk];
+  if(!r.teacher&&e.p&&e.p.n)r.teacher=e.p.n;
   r.copies+=Number(e.q)||0;
   if(!r.pg)r.pg=Number(e.pg)||0;
   r.amt+=Number(e.amt)||0;
@@ -1021,12 +1022,14 @@ function tpTermSection(kind,key,withPrice){
  var dd=new Date(), today=('0'+dd.getDate()).slice(-2)+'/'+('0'+(dd.getMonth()+1)).slice(-2)+'/'+dd.getFullYear();
  var tc=0,ta=0;
  rows.forEach(function(r){tc+=r.copies;ta+=r.amt});
- var head='<tr><th>م</th><th>المرحلة</th><th>المادة</th><th>عدد النسخ</th><th>عدد الورق لكل نسخة</th><th>رقم السند</th><th>تاريخ التسليم</th><th>المستلم</th>'+(withPrice?'<th>المبلغ (د.ك)</th>':'')+'</tr>';
+ var isS=(kind==='s');
+ var head='<tr><th>م</th>'+(isS?'<th>المدرس</th>':'')+'<th>المرحلة</th><th>المادة</th><th>عدد النسخ</th><th>عدد الورق لكل نسخة</th><th>رقم السند</th><th>تاريخ التسليم</th><th>المستلم</th>'+(withPrice?'<th>المبلغ (د.ك)</th>':'')+'</tr>';
  var body=rows.map(function(r,i){
-  return '<tr><td>'+(i+1)+'</td><td>'+esc(r.st)+'</td><td>'+esc(r.sb||'—')+'</td><td>'+r.copies+'</td><td>'+(r.pg||0)+'</td><td>'+esc(r.vno||'—')+'</td><td>'+esc(r.date||'—')+'</td><td>'+(r.got||0)+'</td>'+(withPrice?'<td>'+tpMoneyFmt(r.amt)+'</td>':'')+'</tr>';
+  return '<tr><td>'+(i+1)+'</td>'+(isS?'<td>'+esc(r.teacher||'—')+'</td>':'')+'<td>'+esc(r.st)+'</td><td>'+esc(r.sb||'—')+'</td><td>'+r.copies+'</td><td>'+(r.pg||0)+'</td><td>'+esc(r.vno||'—')+'</td><td>'+esc(r.date||'—')+'</td><td>'+(r.got||0)+'</td>'+(withPrice?'<td>'+tpMoneyFmt(r.amt)+'</td>':'')+'</tr>';
  }).join('');
- if(!body)body='<tr><td colspan="'+(withPrice?9:8)+'">مفيش بيانات</td></tr>';
- var foot='<tr><td colspan="3" style="font-weight:bold">الإجمالي</td><td style="font-weight:bold">'+tc+'</td><td>—</td><td colspan="3">'+rows.length+' مرحلة</td>'+(withPrice?'<td style="font-weight:bold">'+tpMoneyFmt(ta)+'</td>':'')+'</tr>';
+ var ncol=(isS?9:8)+(withPrice?1:0);
+ if(!body)body='<tr><td colspan="'+ncol+'">مفيش بيانات</td></tr>';
+ var foot='<tr><td colspan="'+(isS?4:3)+'" style="font-weight:bold">الإجمالي</td><td style="font-weight:bold">'+tc+'</td><td>—</td><td colspan="3">'+rows.length+' مرحلة</td>'+(withPrice?'<td style="font-weight:bold">'+tpMoneyFmt(ta)+'</td>':'')+'</tr>';
  return '<h2>فاتورة نهاية الترم — '+esc(ttl)+' — '+today+'</h2>'
  +'<table><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table>'
  +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>';
