@@ -719,12 +719,16 @@ function tpCopies(filterFn){
  return s>0?s:null;
 }
 function tpNoteCount(f){var n=0;TP_ENT.forEach(function(e){if(f&&!f(e))return;if(!(Number(e.q)>0))return;n++});return n}
-function tpChipO(label,val,copies,cnt,on,act){
+function tpPaidSum(f){var s=0;TP_PAGES.forEach(function(p){if(f&&!f(p))return;s+=tpPaidOf(p)});return tpRound3(s)}
+function tpChipO(label,val,copies,cnt,on,act,due,paid){
  return '<button type="button" class="dbtn" data-act="'+esc(act)+'" style="flex:1 1 auto;min-width:0;max-width:100%;text-align:center;padding:9px 10px;border-radius:12px;border:1px solid '+(on?'#1a5fb4':'#d7e2ef')+';background:'+(on?'#eaf2fe':'#fff')+';font-family:inherit;font-size:13px;cursor:pointer;line-height:1.4">'
   +'<b style="display:block;margin-bottom:2px">'+esc(label)+'</b>'
   +'<span style="display:block;color:#42566f;font-size:11.5px">العدد: '+esc(String(cnt==null?0:cnt))+'</span>'
   +'<span style="display:block;color:#42566f;font-size:11.5px">إجمالي المذكرات: '+esc(String(copies==null?0:copies))+'</span>'
   +'<span style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12.5px">'+esc(val)+'</span>'
+  +'<span style="display:block;margin-top:4px;color:#33465f;font-size:11.5px">المطلوب سداده: '+esc(due==null?'—':tpM(due))+'</span>'
+  +'<span style="display:block;color:#33465f;font-size:11.5px">المسدد: '+esc(tpM(paid==null?0:paid))+'</span>'
+  +'<span style="display:block;color:#991b1b;font-size:11.5px">المتبقي: '+esc(due==null?'—':tpM(tpRound3(Number(due)-(Number(paid)||0))))+'</span>'
   +'</button>';
 }
 function tpChip(label,sub,val,on,act,copies){
@@ -739,14 +743,14 @@ function tpMgrBuild(){
  var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">المدرسة / الأخصائية — اضغط لعرض الشغل</div>';
  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px">';
  if(TP_MSCOPE){
-  h+=tpChipO('مدرسة '+TP_MSCOPE,tpM(tpMoney(TP_ENT,tpInSchool)),tpCopies(tpInSchool),tpNoteCount(tpInSchool),!TP_TCH,'sch:'+TP_MSCOPE);
+  h+=tpChipO('مدرسة '+TP_MSCOPE,tpM(tpMoney(TP_ENT,tpInSchool)),tpCopies(tpInSchool),tpNoteCount(tpInSchool),!TP_TCH,'sch:'+TP_MSCOPE,tpMoney(TP_ENT,tpInSchool),tpPaidSum(function(p){return p.s===TP_MSCOPE}));
  }else{
   TP_SCHOOLS.forEach(function(sc){
-   h+=tpChipO('مدرسة '+sc,tpM(tpMoney(TP_ENT,function(e){return e.p.s===sc})),tpCopies(function(e){return e.p.s===sc}),tpNoteCount(function(e){return e.p.s===sc}),TP_SCHOOL===sc&&!TP_TCH,'sch:'+sc);
+   h+=tpChipO('مدرسة '+sc,tpM(tpMoney(TP_ENT,function(e){return e.p.s===sc})),tpCopies(function(e){return e.p.s===sc}),tpNoteCount(function(e){return e.p.s===sc}),TP_SCHOOL===sc&&!TP_TCH,'sch:'+sc,tpMoney(TP_ENT,function(e){return e.p.s===sc}),tpPaidSum(function(p){return p.s===sc}));
   });
   ['ahlam','hala','rehab'].forEach(function(id){
    var p=tpPageById(id);if(!p)return;
-   h+=tpChipO('أبلة '+p.n,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),tpCopies(function(e){return e.p===p}),tpNoteCount(function(e){return e.p===p}),TP_TCH===p.id,'tch:'+id);
+   h+=tpChipO('أبلة '+p.n,tpM(tpMoney(TP_ENT,function(e){return e.p===p})),tpCopies(function(e){return e.p===p}),tpNoteCount(function(e){return e.p===p}),TP_TCH===p.id,'tch:'+id,tpMoney(TP_ENT,function(e){return e.p===p}),tpPaidOf(p));
   });
  }
  h+='</div>';
@@ -1151,7 +1155,7 @@ function tpOrdSave(){
 (function(){
  var who=document.getElementById('who');
  if(TP_MGR){
-  who.innerHTML='أ. '+TP_MGR_NAME+' — مدير المدارس'+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة والقسم لعرض طلباتهم</span>';
+  who.innerHTML='أ. '+TP_MGR_NAME+' — مدير المدارس'+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة لعرض طلباتهم</span>';
   document.title='طلبات المدارس — أ. '+TP_MGR_NAME;
   document.getElementById('send').style.display='none';
   var hh=document.getElementById('hint');if(hh)hh.style.display='none';
