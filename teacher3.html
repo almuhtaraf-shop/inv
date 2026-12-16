@@ -55,7 +55,7 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
     <div class="tot" id="sumMoney" style="display:none;border-top:1px solid #e6edf5"></div>
     <div class="tot" id="sumPkg" style="display:none;border-top:1px solid #e6edf5"></div>
   </div>
-  <button class="btn" id="send" disabled>إرسال الطلب على واتساب</button>
+  <button class="btn" id="send" disabled>إرسال الطلب للمحل</button>
   <p class="note" id="hint">اكتب عدد النسخ المطلوبة جنب كل مرحلة، وبعدها اضغط إرسال. الطلب يروح للمحل على واتساب.</p>
   <div class="upd" id="upd"></div>
   <div class="foot">almuhtaraf-shop.github.io</div>
@@ -63,6 +63,8 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
 <script>
 var TP_FEED='https://docs.google.com/spreadsheets/d/13-l52JYnrC7Q6e0t8P_lw2AKFBb-q4g22wySCwW3iaQ/gviz/tq?tqx=responseHandler:__tpOrders&sheet='+encodeURIComponent('الطلبات');
 var TP_SHOP='96550246794';
+var TP_EXEC='https://script.google.com/macros/s/AKfycbz9lULMx76SVVegi2aYjcLBG0IYQQnBX-zu9_4dwG4KneRFi284sWhyvHO2HBcrfzLtAw/exec';
+var TP_TOK={'ياسر':'Nv5wCO3Eur2B','شاكر':'W13n93xr55te','عبد الحميد المنصوري':'HDDtvWcPudpX','هشام':'Anox2cHvyP7V','أشرف':'ZGZV446YIrix','إنسان':'XnPGMvNSWttp','هالة':'iXe3mnqSGbkv','رحاب':'Ow5K9starXCy','أحلام':'texjEXtFYRx3','فاتن':'lYxL6JhI1Kly'};
 var TP_RATE=0.006,TP_PKG=0.100;
 var TP_SCHOOLS=['السيف','السفر'];
 var TP_ORDER=['روضة أول','روضة تاني','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
@@ -735,7 +737,26 @@ function tpMsg(){
   document.getElementById('send').onclick=function(){
    var req=tpGetReq(),any=false;Object.keys(req).forEach(function(k){if(Number(req[k])>0)any=true});
    if(!any){alert('اكتب عدد النسخ المطلوبة جنب المرحلة الأول');return}
-   window.location.href='https://wa.me/'+TP_SHOP+'?text='+encodeURIComponent(tpMsg());
+   var items=[];
+   tpSectRows(TP_PAGE).forEach(function(r){var v=Number(req[tpRowKey(r.st,r.sb)])||0;if(v>0)items.push({stage:r.st,subject:r.sb||'',copies:v})});
+   if(!items.length){alert('اكتب عدد النسخ المطلوبة جنب المرحلة الأول');return}
+   var btn=document.getElementById('send'),hint=document.getElementById('hint');
+   var wa='https://wa.me/'+TP_SHOP+'?text='+encodeURIComponent(tpMsg());
+   btn.disabled=true;
+   if(hint){hint.style.display='';hint.textContent='ببعت الطلب للمحل...'}
+   var done=false;
+   window.__tpOrder=function(resp){
+    done=true;btn.disabled=false;
+    if(resp&&resp.ok){
+     if(hint)hint.innerHTML='تم إرسال الطلب للمحل ✓<br><a href="'+wa+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:6px 10px;border-radius:8px;background:#25D366;color:#fff;text-decoration:none;font-weight:bold">إرسال نسخة على واتساب</a>';
+    }else{
+     if(hint)hint.innerHTML='مش قادر أسجّل الطلب دلوقتي — <a href="'+wa+'" target="_blank" rel="noopener">ابعته على واتساب</a>';
+    }
+   };
+   var qs='k='+encodeURIComponent(TP_TOK[TP_PAGE.n]||'')+'&a=order&items='+encodeURIComponent(JSON.stringify(items))+'&callback=__tpOrder&t='+Date.now();
+   var sc=document.createElement('script');sc.src=TP_EXEC+'?'+qs;
+   sc.onerror=function(){if(!done){btn.disabled=false;if(hint)hint.innerHTML='النت قطع — <a href="'+wa+'" target="_blank" rel="noopener">ابعته على واتساب</a>'}};
+   document.head.appendChild(sc);
   };
  }
  if(TP_MGR){var ths=document.querySelectorAll('#tblCard thead th');if(ths&&ths.length>=3){ths[1].textContent='أوراق';ths[2].textContent='تم تصويره'}}
