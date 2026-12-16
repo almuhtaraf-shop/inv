@@ -170,10 +170,12 @@ var TP_K='';
 var TP_DELIV={};
 function tpDelivOf(){return null}
 var TP_MGR=false,TP_MGR_NAME='رضا',TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1;
+var TP_MSCOPE='';
 (function(){
  var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
  TP_MGR=(m==='1')||(m==='2')||(t==='رضا')||(t==='مدير')||(t==='لبنى');
  if(m==='2'||t==='لبنى')TP_MGR_NAME='لبنى';
+ if(TP_MGR&&TP_MGR_NAME==='رضا')TP_MSCOPE='السيف';
  if(!TP_MGR&&t)TP_PAGE=tpPageOf(t)||{id:'x'+tpNorm(t),n:t,d:(q.get('d')||'').trim(),s:(q.get('s')||'').trim(),stages:TP_G5};
 })();
 var TP_SECT='';try{TP_SECT=(new URLSearchParams(location.search).get('s')||'').trim()}catch(e){}
@@ -205,6 +207,7 @@ function tpEntries(){
  var out=[];
  TP_ALL.forEach(function(r){
   var p=tpPageOf(r.teacher);if(!p)return;
+  if(TP_MSCOPE&&p.s!==TP_MSCOPE)return;
   var st=tpStageOf(r.grade,p.stages);if(!st)return;
   var hasSubs=tpHasSubs(p);
   var subj=hasSubs?(tpSubMatch(r.subj,tpSubsOfPage(p))||tpNorm(r.subj)):(p.d||'');
@@ -386,7 +389,7 @@ function tpVchShare(v){
 }
 function tpVchRender(){
  var box=document.getElementById('vchCard');if(!box)return;
- var list=TP_VCH.slice(0,15);
+ var list=TP_VCH.filter(function(v){return !TP_MSCOPE||tpNorm(v.school)===tpNorm(TP_MSCOPE)}).slice(0,15);
  var h='<div style="padding:9px 11px;font-size:12.5px;font-weight:bold;color:#14243a;background:#eef3fa;border-bottom:1px solid #e6edf5">سندات الاستلام</div>';
  if(!list.length){h+='<div style="padding:10px 11px;font-size:12.5px;color:#8a99ad">مفيش سندات تسليم لسه</div>';box.innerHTML=h;return}
  list.forEach(function(v,n){
@@ -530,7 +533,7 @@ function tpChip(label,sub,val,on,act){
   +'<span class="dsum" style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12px">'+esc(val)+'</span></button>';
 }
 function tpMgrBuild(){
- var box=document.getElementById('depts');box.style.display='';
+ var box=document.getElementById('depts');box.style.display=TP_MSCOPE?'none':'';
  var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">المدرسة</div>';
  h+='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch">';
  h+=tpChip('كل المدارس','',tpM(tpMoney(TP_ENT)),TP_SCHOOL==='all','sch:all');
@@ -775,7 +778,7 @@ function tpOrdSave(){
 (function(){
  var who=document.getElementById('who');
  if(TP_MGR){
-  who.innerHTML='أ. '+TP_MGR_NAME+' — مدير المدارس<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة والقسم لعرض طلباتهم</span>';
+  who.innerHTML='أ. '+TP_MGR_NAME+' — مدير المدارس'+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة والقسم لعرض طلباتهم</span>';
   document.title='طلبات المدارس — أ. '+TP_MGR_NAME;
   document.getElementById('send').style.display='none';
   var hh=document.getElementById('hint');if(hh)hh.style.display='none';
