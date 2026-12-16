@@ -515,18 +515,20 @@ function tpPrinted(st,sb){
  });
  return s;
 }
-function tpVchFor(st,sb){
+function tpVchFor(st,sb,pgp){
  var out=[];TP_VCH.forEach(function(v){
+  if(pgp&&tpNorm(v.teacher||'')!==tpNorm(pgp.n))return;
+  if(pgp&&pgp.s&&tpNorm(v.school||'')!==tpNorm(pgp.s))return;
   if(tpNorm(v.stage||'')!==tpNorm(st))return;
   if(sb?tpNorm(v.subj||'')!==tpNorm(sb):tpNorm(v.subj||''))return;
   out.push(v);
  });
  return out;
 }
-function tpInvHTML(st,sb){
- var p=TP_PAGE||{n:'',s:'',d:''}, pr=tpPrinted(st,sb), vs=tpVchFor(st,sb), got=0, nos=[], pp=0;
+function tpInvHTML(st,sb,pgp){
+ var p=pgp||TP_PAGE||{n:'',s:'',d:''}, pr=pgp?tpPrintedP(pgp,st,sb):tpPrinted(st,sb), vs=tpVchFor(st,sb,pgp), got=0, nos=[], pp=0;
  vs.forEach(function(v){got+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;if(v.no&&nos.indexOf(v.no)<0)nos.push(v.no)});
- TP_ENT.forEach(function(e){if(!TP_PAGE||e.p!==TP_PAGE||e.st!==st)return;if(sb?e.sb!==sb:e.sb)return;pp+=Number(e.pg)||0});
+ var pgf2=pgp||TP_PAGE;TP_ENT.forEach(function(e){if(!pgf2||e.p!==pgf2||e.st!==st)return;if(sb?e.sb!==sb:e.sb)return;pp+=Number(e.pg)||0});
  var dd=new Date(), today=('0'+dd.getDate()).slice(-2)+'/'+('0'+(dd.getMonth()+1)).slice(-2)+'/'+dd.getFullYear();
  var rows='<tr><td>'+esc(p.n)+'</td><td>'+esc(p.s)+'</td><td>'+esc(st)+'</td><td>'+esc(sb||p.d||'')+'</td><td>'+pr+'</td><td>'+pp+'</td><td>'+got+'</td><td>'+(nos.join('، ')||'—')+'</td></tr>';
  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة طلبية — '+esc(p.n)+' — '+esc(st)+'</title>'
@@ -537,12 +539,18 @@ function tpInvHTML(st,sb){
  +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>'
  +'</body></html>';
 }
-function tpInvOpen(st,sb){
+function tpInvOpen(st,sb,pgp){
  var w=window.open('','_blank');
  if(!w){alert('المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة');return}
- w.document.write(tpInvHTML(st,sb));w.document.close();
+ w.document.write(tpInvHTML(st,sb,pgp||null));w.document.close();
  setTimeout(function(){try{w.print()}catch(e){}},500);
 }
+document.addEventListener('click',function(ev){
+ var b=ev.target&&ev.target.closest?ev.target.closest('.rcvIM'):null;if(!b)return;
+ var pid=b.getAttribute('data-p'),st=b.getAttribute('data-st'),sb=b.getAttribute('data-sb')||'';
+ var pg=null;TP_PAGES.forEach(function(x){if(x.id===pid)pg=x});
+ tpInvOpen(st,sb,pg||null);
+});
 function tpRecvCell(st,sb){
  var pr=tpPrinted(st,sb),dl=tpVchSum(st,sb),rem=pr-dl;
  var k=esc(tpRowKey(st,sb));
@@ -734,7 +742,8 @@ function tpVchSumP(p,st,sb){
 function tpRecvCellM(p,st,sb){
  var pr=tpPrintedP(p,st,sb),dl=tpVchSumP(p,st,sb),rem=pr-dl;
  if(pr<=0)return '<span style="font-size:11.5px;color:#9aa9bb">مفيش مطبوع</span>';
- if(rem<=0)return '<span style="font-size:11.5px;color:#16845b;font-weight:bold">تم استلام الكل ✓</span>';
+ if(rem<=0)return '<span style="font-size:11.5px;color:#16845b;font-weight:bold">تم استلام الكل ✓</span>'
+  +'<button type="button" class="rcvIM" data-p="'+esc(p.id)+'" data-st="'+esc(st)+'" data-sb="'+esc(sb||'')+'" style="display:block;margin:5px auto 0;padding:4px 8px;font-size:10.5px;background:#fff;color:#2463a6;border:1px solid #2463a6;border-radius:7px;white-space:normal;line-height:1.2">فاتورة الطلبية</button>';
  return '<div style="font-size:11px;color:#8a99ad">مستلم '+dl+' من '+pr+'</div>';
 }
 function tpMgrTable(){
@@ -880,9 +889,41 @@ function tpParse(resp){
  return out;
 }
 function tpErr(msg){var e=document.getElementById('err');e.style.display='';e.textContent=msg}
+function tpSectList(){
+ var subs=tpSubsOfPage(TP_PAGE),core={},out=[];
+ subs.forEach(function(sb){if(sb)core[tpCore(sb)]=1});
+ Object.keys(TP_GROUPS).forEach(function(gk){
+  var hit=TP_GROUPS[gk].some(function(x){return core[tpCore(x)]});
+  if(hit)out.push(gk);
+ });
+ subs.forEach(function(sb){
+  if(!sb)return;
+  var inG=false;
+  Object.keys(TP_GROUPS).forEach(function(gk){if(TP_GROUPS[gk].some(function(x){return tpCore(x)===tpCore(sb)}))inG=true});
+  if(inG)return;
+  var dup=false;out.forEach(function(x){if(tpCore(x)===tpCore(sb))dup=true});
+  if(!dup)out.push(sb);
+ });
+ return out;
+}
+function tpSectBuild(){
+ var box=document.getElementById('depts');if(!box||!TP_PAGE)return;
+ var list=tpSectList();
+ if(list.length<2){box.style.display='none';return}
+ box.style.display='';
+ var h='<div style="font-size:12.5px;color:#42566f;margin:0 2px 6px">القسم (المادة) — اضغط لعرض قسم لوحده</div>';
+ h+='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch">';
+ h+=tpChip('كل الأقسام','',String(list.length)+' أقسام',TP_SECT==='','sec:');
+ list.forEach(function(sb){h+=tpChip(sb,'','',tpCore(sb)===tpCore(TP_SECT),'sec:'+sb)});
+ h+='</div>';
+ box.innerHTML=h;
+ box.querySelectorAll('.dbtn').forEach(function(b){
+  b.onclick=function(){TP_SECT=b.getAttribute('data-act').slice(4);tpSectBuild();tpBuildPage()};
+ });
+}
 function tpRefresh(){
  TP_ENT=tpEntries();
- if(TP_MGR){tpMgrBuild();tpMgrTable()}else if(TP_PAGE){tpBuildPage()}
+ if(TP_MGR){tpMgrBuild();tpMgrTable()}else if(TP_PAGE){tpSectBuild();tpBuildPage()}
 }
 function tpFetch(){
  if(!TP_MGR&&!TP_PAGE)return;
@@ -1003,7 +1044,7 @@ function tpOrdSave(){
   };
  }
  if(TP_MGR){var ths=document.querySelectorAll('#tblCard thead th');if(ths&&ths.length>=3){ths[1].textContent='أوراق';ths[2].textContent='تم تصويره'}}
- if(TP_MGR||TP_PAGE){if(!TP_MGR)tpBuildPage();tpFetch()}
+ if(TP_MGR||TP_PAGE){if(!TP_MGR){tpSectBuild();tpBuildPage()}tpFetch()}
 })();
 
 </script>
