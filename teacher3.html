@@ -498,6 +498,7 @@ function tpTotalsPage(){
 function tpMgrSubjects(){
  var set={},out=[];
  TP_PAGES.forEach(function(p){
+  if(TP_MSCOPE&&p.s!==TP_MSCOPE)return;
   if(TP_SCHOOL!=='all'&&p.s!==TP_SCHOOL)return;
   var ps=tpSubsOfPage(p);
   if(ps.length)ps.forEach(function(sb){if(!set[sb]){set[sb]=1;out.push(sb)}});
