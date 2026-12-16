@@ -739,11 +739,38 @@ function tpVchSumP(p,st,sb){
  });
  return s;
 }
-function tpRecvCellM(p,st,sb){
- var pr=tpPrintedP(p,st,sb),dl=tpVchSumP(p,st,sb),rem=pr-dl;
+function tpPrintedS(school,st,sb){
+ var s=0;TP_ENT.forEach(function(e){
+  if(!e.p||e.p.s!==school||e.st!==st)return;
+  if(sb&&e.sb!==sb)return;
+  if(!sb&&e.sb)return;
+  s+=Number(e.q)||0;
+ });
+ return s;
+}
+function tpVchSumS(school,st,sb){
+ var s=0;TP_VCH.forEach(function(v){
+  if(tpNorm(v.school||'')!==tpNorm(school))return;
+  if(tpNorm(v.stage||'')!==tpNorm(st))return;
+  if(sb?tpNorm(v.subj||'')!==tpNorm(sb):tpNorm(v.subj||''))return;
+  s+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;
+ });
+ return s;
+}
+function tpPageForSub(school,st,sb){
+ var found=null;
+ TP_PAGES.forEach(function(p){
+  if(found)return;
+  if(p.s!==school)return;
+  if(tpSubsForStage(p,st).indexOf(sb)>=0)found=p;
+ });
+ return found;
+}
+function tpRecvCellM(school,st,sb,pg){
+ var pr=tpPrintedS(school,st,sb),dl=tpVchSumS(school,st,sb),rem=pr-dl;
  if(pr<=0)return '<span style="font-size:11.5px;color:#9aa9bb">مفيش مطبوع</span>';
  if(rem<=0)return '<span style="font-size:11.5px;color:#16845b;font-weight:bold">تم استلام الكل ✓</span>'
-  +'<button type="button" class="rcvIM" data-p="'+esc(p.id)+'" data-st="'+esc(st)+'" data-sb="'+esc(sb||'')+'" style="display:block;margin:5px auto 0;padding:4px 8px;font-size:10.5px;background:#fff;color:#2463a6;border:1px solid #2463a6;border-radius:7px;white-space:normal;line-height:1.2">فاتورة الطلبية</button>';
+  +'<button type="button" class="rcvIM" data-p="'+esc(pg?pg.id:'')+'" data-st="'+esc(st)+'" data-sb="'+esc(sb||'')+'" style="display:block;margin:5px auto 0;padding:4px 8px;font-size:10.5px;background:#fff;color:#2463a6;border:1px solid #2463a6;border-radius:7px;white-space:normal;line-height:1.2">فاتورة الطلبية</button>';
  return '<div style="font-size:11px;color:#8a99ad">مستلم '+dl+' من '+pr+'</div>';
 }
 function tpMgrTable(){
@@ -779,7 +806,7 @@ function tpMgrTable(){
    h+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(g.st)+small+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
     +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey({s:g.s},g.st,''))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey({s:g.s},g.st,'')]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
     +'<td><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td>'
-    +'<td>'+tpRecvCellM(g.pg,g.st,'')+'</td></tr>';
+    +'<td>'+tpRecvCellM(g.s,g.st,'',g.pg)+'</td></tr>';
    h+='<tr class="detrow" data-det="'+esc(fk)+'" style="display:none"><td colspan="4" style="padding:0">'+tpDetails(g.st,'')+'</td></tr>';
    return;
   }
@@ -790,10 +817,9 @@ function tpMgrTable(){
   g.subs.forEach(function(sb){
    var k=tpRowKey(g.st,sb),d=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p.s===g.s&&e.st===g.st&&e.sb===sb)d+=e.q});
    h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
-    +'<td><span style="color:#9aa9bb">—</span></td>'
     +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey({s:g.s},g.st,sb))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey({s:g.s},g.st,sb)]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
     +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td>'
-    +'<td>'+tpRecvCellM(g.pg,g.st,sb)+'</td></tr>';
+    +'<td>'+tpRecvCellM(g.s,g.st,sb,tpPageForSub(g.s,g.st,sb))+'</td></tr>';
    h+='<tr class="detrow" data-det="'+esc(k)+'" style="display:none"><td colspan="4" style="padding:0">'+tpDetails(g.st,sb)+'</td></tr>';
   });
  });
