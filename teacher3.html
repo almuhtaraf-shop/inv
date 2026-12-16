@@ -846,7 +846,17 @@ function tpMgrTable(){
   if(sa!==sb2)return sa-sb2;
   return TP_ORDER.indexOf(a.st)-TP_ORDER.indexOf(b.st);
  });
+ var lastSch='';
+ var nSch=0;groups.forEach(function(g){if(g.s!==lastSch){nSch++;lastSch=g.s}});
+ lastSch='';
  groups.forEach(function(g){
+  if(nSch>1&&g.s!==lastSch){
+   lastSch=g.s;
+   var sCop=0,sAmt=0;
+   TP_ENT.forEach(function(e){if(!tpMatch(e)||!e.p||e.p.s!==g.s)return;sCop+=Number(e.q)||0;sAmt+=Number(e.amt)||0});
+   h+='<tr class="schsec"><td colspan="4" style="background:#e8f0fb;border-top:2px solid #c7d4e4;text-align:right;padding:9px 10px;font-size:13.5px;font-weight:bold;color:#14243a">مدرسة '+esc(g.s)
+    +'<span style="display:block;font-weight:normal;font-size:12px;color:#42566f;margin-top:2px">إجمالي المبلغ <b style="color:#166534">'+tpMoneyFmt(sAmt)+'</b> — إجمالي المذكرات <b style="color:#14243a">'+sCop+'</b></span></td></tr>';
+  }
   var withSubs=!(g.subs.length===1&&g.subs[0].sb==='');
   var stDone=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p.s===g.s&&e.st===g.st)stDone+=e.q});
   var fk=tpRowKey(g.st,'');
