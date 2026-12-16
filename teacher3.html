@@ -726,9 +726,6 @@ function tpChipO(label,val,copies,cnt,on,act,due,paid){
   +'<span style="display:block;color:#42566f;font-size:11.5px">العدد: '+esc(String(cnt==null?0:cnt))+'</span>'
   +'<span style="display:block;color:#42566f;font-size:11.5px">إجمالي المذكرات: '+esc(String(copies==null?0:copies))+'</span>'
   +'<span style="display:block;margin-top:3px;color:#166534;font-weight:bold;font-size:12.5px">'+esc(val)+'</span>'
-  +'<span style="display:block;margin-top:4px;color:#33465f;font-size:11.5px">المطلوب سداده: '+esc(due==null?'—':tpM(due))+'</span>'
-  +'<span style="display:block;color:#33465f;font-size:11.5px">المسدد: '+esc(tpM(paid==null?0:paid))+'</span>'
-  +'<span style="display:block;color:#991b1b;font-size:11.5px">المتبقي: '+esc(due==null?'—':tpM(tpRound3(Number(due)-(Number(paid)||0))))+'</span>'
   +'</button>';
 }
 function tpChip(label,sub,val,on,act,copies){
@@ -754,6 +751,16 @@ function tpMgrBuild(){
   });
  }
  h+='</div>';
+ var _due=null,_paid=0;
+ if(TP_TCH){var _p=tpPageById(TP_TCH);if(_p){_due=tpMoney(TP_ENT,function(e){return e.p===_p});_paid=tpPaidOf(_p)}}
+ else{var _sc=TP_MSCOPE||TP_SCHOOL;
+  if(_sc==='all'){_due=tpMoney(TP_ENT,tpInSchool);_paid=tpPaidSum(function(p){return !TP_MSCOPE||p.s===TP_MSCOPE})}
+  else{_due=tpMoney(TP_ENT,function(e){return e.p.s===_sc});_paid=tpPaidSum(function(p){return p.s===_sc})}}
+ h+='<div style="margin:2px 0 4px;border:1px solid #d7e2ef;background:#f8fafd;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.9">'
+  +'<div style="color:#33465f">المبلغ المطلوب سداده: <b>'+esc(_due==null?'—':tpM(_due))+'</b></div>'
+  +'<div style="color:#33465f">المبلغ المسدد: <b>'+esc(tpM(_paid||0))+'</b></div>'
+  +'<div style="color:#991b1b">المبلغ المتبقي: <b>'+esc(_due==null?'—':tpM(tpRound3(Number(_due)-(Number(_paid)||0))))+'</b></div>'
+  +'</div>';
  var sch=TP_MSCOPE||TP_SCHOOL;
  var schLbl=TP_MSCOPE?('مدرسة '+TP_MSCOPE):(TP_SCHOOL==='all'?('كل المدارس ('+TP_SCHOOLS.join(' + ')+')'):('مدرسة '+TP_SCHOOL));
  h+='<div style="margin-top:10px"><button type="button" id="termBtnS" style="padding:9px 16px;font-size:13.5px;font-family:inherit;background:#fff;color:#1a5fb4;border:1px solid #1a5fb4;border-radius:9px;cursor:pointer">فاتورة نهاية الترم — '+esc(schLbl)+'</button></div>';
