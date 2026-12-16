@@ -897,7 +897,7 @@ function tpMgrTable(){
  document.getElementById('sumReq').textContent='—';
  document.getElementById('sumDone').textContent=sumQ;
  var mt=document.getElementById('sumMoney');
- if(mt){mt.style.display='';mt.innerHTML='<span style="font-size:12px">إجمالي المذكرات <b style="font-size:14px">'+sumQ+'</b> — إجمالي المبلغ (ورقة 0.006 + تغليف 0.100 للنسخة)</span><b style="white-space:nowrap;font-size:15px">'+tpMoneyFmt(tpMoney(sel))+'</b>'}
+ if(mt){mt.style.display='';mt.style.display='block';mt.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:12px">إجمالي المبلغ (ورقة 0.006 + تغليف 0.100 للنسخة)</span><b style="white-space:nowrap;font-size:15px">'+tpMoneyFmt(tpMoney(sel))+'</b></div><div style="margin-top:3px;font-size:12.5px;color:#42566f">إجمالي المذكرات <b style="font-size:14px;color:#14243a">'+sumQ+'</b></div>'}
  var totDeliv=0;
  if(TP_K)sel.forEach(function(e){var dd=tpDelivOf(e.st,e.sb);if(dd)totDeliv+=Number(dd.got)||0});
  var rem=totNeed-totDeliv;
@@ -1044,8 +1044,11 @@ function tpTermSection(kind,key,withPrice){
  var ncol=(isS?9:8)+(withPrice?1:0);
  if(!body)body='<tr><td colspan="'+ncol+'">مفيش بيانات</td></tr>';
  var foot='<tr><td colspan="'+(isS?4:3)+'" style="font-weight:bold">الإجمالي</td><td style="font-weight:bold">'+tc+'</td><td>—</td><td colspan="3">'+rows.length+' مرحلة</td>'+(withPrice?'<td style="font-weight:bold">'+tpMoneyFmt(ta)+'</td>':'')+'</tr>';
+ var totBox='';
+ if(withPrice){totBox='<div style="margin-top:12px;font-size:13px"><div>إجمالي المبلغ: <b>'+tpMoneyFmt(ta)+'</b></div><div style="margin-top:3px">إجمالي المذكرات: <b>'+tc+'</b></div></div>';}
  return '<h2>فاتورة نهاية الترم — '+esc(ttl)+' — '+today+'</h2>'
  +'<table><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table>'
+ +totBox
  +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>';
 }
 function tpTermHTML(kind,key,withPrice){
