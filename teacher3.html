@@ -751,16 +751,14 @@ function tpMgrBuild(){
   });
  }
  h+='</div>';
- var _due=null,_paid=0;
- if(TP_TCH){var _p=tpPageById(TP_TCH);if(_p){_due=tpMoney(TP_ENT,function(e){return e.p===_p});_paid=tpPaidOf(_p)}}
- else{var _sc=TP_MSCOPE||TP_SCHOOL;
-  if(_sc==='all'){_due=tpMoney(TP_ENT,tpInSchool);_paid=tpPaidSum(function(p){return !TP_MSCOPE||p.s===TP_MSCOPE})}
-  else{_due=tpMoney(TP_ENT,function(e){return e.p.s===_sc});_paid=tpPaidSum(function(p){return p.s===_sc})}}
- h+='<div style="margin:2px 0 4px;border:1px solid #d7e2ef;background:#f8fafd;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.9">'
-  +'<div style="color:#33465f">المبلغ المطلوب سداده: <b>'+esc(_due==null?'—':tpM(_due))+'</b></div>'
-  +'<div style="color:#33465f">المبلغ المسدد: <b>'+esc(tpM(_paid||0))+'</b></div>'
-  +'<div style="color:#991b1b">المبلغ المتبقي: <b>'+esc(_due==null?'—':tpM(tpRound3(Number(_due)-(Number(_paid)||0))))+'</b></div>'
-  +'</div>';
+ var _rows=[];
+ if(TP_MSCOPE){_rows.push({n:'مدرسة '+TP_MSCOPE,due:tpMoney(TP_ENT,tpInSchool),paid:tpPaidSum(function(p){return p.s===TP_MSCOPE})})}
+ else{TP_SCHOOLS.forEach(function(sc){_rows.push({n:'مدرسة '+sc,due:tpMoney(TP_ENT,function(e){return e.p.s===sc}),paid:tpPaidSum(function(p){return p.s===sc})})});
+  ['ahlam','rehab','hala'].forEach(function(id){var p=tpPageById(id);if(!p)return;_rows.push({n:'أبلة '+p.n,due:tpMoney(TP_ENT,function(e){return e.p===p}),paid:tpPaidOf(p)})})}
+ h+='<div style="margin:4px 0 6px;border:1px solid #d7e2ef;border-radius:12px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:12.5px;background:#fff"><thead><tr style="background:#eef3fa;color:#14243a"><th style="padding:7px 8px;text-align:right">القائمة</th><th style="padding:7px 8px;text-align:center">المطلوب سداده</th><th style="padding:7px 8px;text-align:center">المسدد</th><th style="padding:7px 8px;text-align:center">المتبقي</th></tr></thead><tbody>';
+ _rows.forEach(function(rw){var rem=rw.due==null?null:tpRound3(Number(rw.due)-(Number(rw.paid)||0));
+  h+='<tr style="border-top:1px solid #e6edf6"><td style="padding:7px 8px;text-align:right;color:#14243a">'+esc(rw.n)+'</td><td style="padding:7px 8px;text-align:center">'+esc(rw.due==null?'—':tpM(rw.due))+'</td><td style="padding:7px 8px;text-align:center">'+esc(tpM(rw.paid||0))+'</td><td style="padding:7px 8px;text-align:center;color:#991b1b;font-weight:bold">'+esc(rem==null?'—':tpM(rem))+'</td></tr>'});
+ h+='</tbody></table></div>';
  var sch=TP_MSCOPE||TP_SCHOOL;
  var schLbl=TP_MSCOPE?('مدرسة '+TP_MSCOPE):(TP_SCHOOL==='all'?('كل المدارس ('+TP_SCHOOLS.join(' + ')+')'):('مدرسة '+TP_SCHOOL));
  h+='<div style="margin-top:10px"><button type="button" id="termBtnS" style="padding:9px 16px;font-size:13.5px;font-family:inherit;background:#fff;color:#1a5fb4;border:1px solid #1a5fb4;border-radius:9px;cursor:pointer">فاتورة نهاية الترم — '+esc(schLbl)+'</button></div>';
