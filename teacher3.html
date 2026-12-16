@@ -501,7 +501,7 @@ function tpVchSum(st,sb){
   if(tpNorm(v.stage||'')!==tpNorm(st))return;
   if(sb&&tpNorm(v.subj||'')!==tpNorm(sb))return;
   if(!sb&&tpNorm(v.subj||''))return;
-  s+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;
+  var g1=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;if(g1>s)s=g1;
  });
  return s;
 }
@@ -515,6 +515,16 @@ function tpPrinted(st,sb){
  });
  return s;
 }
+function tpVchOne(list){
+ if(!list.length)return null;
+ var best=list[0];
+ list.forEach(function(v){
+  var n1=Number(String(v.no||'').replace(/[^0-9]/g,''))||0;
+  var n2=Number(String(best.no||'').replace(/[^0-9]/g,''))||0;
+  if(n1>n2)best=v;
+ });
+ return best;
+}
 function tpVchFor(st,sb,pgp){
  var out=[];TP_VCH.forEach(function(v){
   if(pgp&&tpNorm(v.teacher||'')!==tpNorm(pgp.n))return;
@@ -523,7 +533,8 @@ function tpVchFor(st,sb,pgp){
   if(sb?tpNorm(v.subj||'')!==tpNorm(sb):tpNorm(v.subj||''))return;
   out.push(v);
  });
- return out;
+ var one=tpVchOne(out);
+ return one?[one]:[];
 }
 function tpInvHTML(st,sb,pgp){
  var p=pgp||TP_PAGE||{n:'',s:'',d:''}, pr=pgp?tpPrintedP(pgp,st,sb):tpPrinted(st,sb), vs=tpVchFor(st,sb,pgp), got=0, nos=[], pp=0;
@@ -735,7 +746,7 @@ function tpVchSumP(p,st,sb){
   if(p.s&&tpNorm(v.school||'')!==tpNorm(p.s))return;
   if(tpNorm(v.stage||'')!==tpNorm(st))return;
   if(sb?tpNorm(v.subj||'')!==tpNorm(sb):tpNorm(v.subj||''))return;
-  s+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;
+  var g1=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;if(g1>s)s=g1;
  });
  return s;
 }
@@ -753,7 +764,7 @@ function tpVchSumS(school,st,sb){
   if(tpNorm(v.school||'')!==tpNorm(school))return;
   if(tpNorm(v.stage||'')!==tpNorm(st))return;
   if(sb?tpNorm(v.subj||'')!==tpNorm(sb):tpNorm(v.subj||''))return;
-  s+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;
+  var g1=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;if(g1>s)s=g1;
  });
  return s;
 }
