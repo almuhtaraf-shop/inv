@@ -724,10 +724,15 @@ function tpMgrBuild(){
  });
  h+='</div>';
  var sch=TP_MSCOPE||TP_SCHOOL;
- h+='<div style="margin-top:10px"><button type="button" id="termBtnS" style="padding:9px 16px;font-size:13.5px;font-family:inherit;background:#fff;color:#1a5fb4;border:1px solid #1a5fb4;border-radius:9px;cursor:pointer">فاتورة نهاية الترم'+(sch&&sch!=='all'?' — مدرسة '+esc(sch):' — اختار مدرسة')+'</button></div>';
+ var schLbl=TP_MSCOPE?('مدرسة '+TP_MSCOPE):(TP_SCHOOL==='all'?('كل المدارس ('+TP_SCHOOLS.join(' + ')+')'):('مدرسة '+TP_SCHOOL));
+ h+='<div style="margin-top:10px"><button type="button" id="termBtnS" style="padding:9px 16px;font-size:13.5px;font-family:inherit;background:#fff;color:#1a5fb4;border:1px solid #1a5fb4;border-radius:9px;cursor:pointer">فاتورة نهاية الترم — '+esc(schLbl)+'</button></div>';
  box.innerHTML=h;
  var tbS=box.querySelector('#termBtnS');
- if(tbS)tbS.onclick=function(){var s2=TP_MSCOPE||TP_SCHOOL;if(!s2||s2==='all'){alert('اختار مدرسة الأول من فوق');return}tpTermOpen('s',s2,true)};
+ if(tbS)tbS.onclick=function(){
+  if(TP_MSCOPE){tpTermOpen('s',[TP_MSCOPE],true);return}
+  if(TP_SCHOOL==='all'){tpTermOpen('s',TP_SCHOOLS.slice(),true);return}
+  tpTermOpen('s',[TP_SCHOOL],true);
+ };
  box.querySelectorAll('.dbtn').forEach(function(b){
   b.onclick=function(){
    var a=b.getAttribute('data-act');
@@ -995,7 +1000,7 @@ function tpTermRows(kind,key){
  });
  return out;
 }
-function tpTermHTML(kind,key,withPrice){
+function tpTermSection(kind,key,withPrice){
  var rows=tpTermRows(kind,key), p=tpPageById(key);
  var nm=kind==='t'?('أ. '+(p?p.n:'')):('مدرسة '+key);
  var sc=kind==='t'?((p&&p.s)||''):key;
@@ -1008,13 +1013,23 @@ function tpTermHTML(kind,key,withPrice){
  }).join('');
  if(!body)body='<tr><td colspan="'+(withPrice?9:8)+'">مفيش بيانات</td></tr>';
  var foot='<tr><td colspan="3" style="font-weight:bold">الإجمالي</td><td style="font-weight:bold">'+tc+'</td><td>—</td><td colspan="3">'+rows.length+' مرحلة</td>'+(withPrice?'<td style="font-weight:bold">'+tpMoneyFmt(ta)+'</td>':'')+'</tr>';
- return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة نهاية الترم — '+esc(nm)+'</title>'
+ return '<h2>فاتورة نهاية الترم — '+esc(nm)+(sc?' — مدرسة '+esc(sc):'')+' — '+today+'</h2>'
+ +'<table><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table>'
+ +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>';
+}
+function tpTermHTML(kind,key,withPrice){
+ var keys=Array.isArray(key)?key:[key];
+ var secs='';
+ keys.forEach(function(kk,ii){
+  secs+=tpTermSection(kind,kk,withPrice);
+  if(ii<keys.length-1)secs+='<div style="page-break-after:always;height:0"></div>';
+ });
+ var nm2=keys.length>1?('كل المدارس ('+keys.join(' + ')+')'):(kind==='t'?('أ. '+((tpPageById(keys[0])||{}).n||'')):('مدرسة '+keys[0]));
+ return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة نهاية الترم — '+esc(nm2)+'</title>'
  +'<style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#182536;padding:18px;margin:0}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 16px;color:#42566f}table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}th,td{border:1px solid #c7d4e4;padding:6px 4px;text-align:center;word-wrap:break-word}th{background:#eef3fa}tbody tr:last-child td{background:#f6f9fd}.sign{margin-top:34px;display:flex;justify-content:space-between;font-size:12.5px}.bar{display:flex;justify-content:flex-start;margin:0 0 14px}.pbtn{padding:10px 24px;font-size:15px;font-family:inherit;background:#1a5fb4;color:#fff;border:0;border-radius:9px;cursor:pointer}@media print{.noprint{display:none!important}body{padding:0}h1{font-size:18px}}</style></head><body>'
  +'<div class="bar noprint"><button type="button" class="pbtn" onclick="window.print()">طباعة</button></div>'
  +'<h1>شركة المحترف لتصوير المستندات</h1>'
- +'<h2>فاتورة نهاية الترم — '+esc(nm)+(sc?' — مدرسة '+esc(sc):'')+' — '+today+'</h2>'
- +'<table><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table>'
- +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>'
+ +secs
  +'</body></html>';
 }
 function tpTermOpen(kind,key,withPrice){
