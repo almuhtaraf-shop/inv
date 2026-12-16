@@ -892,7 +892,7 @@ function tpMgrTable(){
    h+='<tr class="teachsec"><td colspan="4" style="background:#eef3fa;border-top:1px solid #c7d4e4;text-align:right;padding:8px 10px;font-size:13px;font-weight:bold;color:#14243a">'+esc(tpTitle(p))+esc(p.n)
     +'<span style="display:block;font-weight:normal;font-size:11.5px;color:#42566f;margin-top:2px">'+esc(p.d||'')+' — إجمالي المبلغ <b style="color:#166534">'+tpMoneyFmt(pa)+'</b> — إجمالي المذكرات <b style="color:#14243a">'+pc+'</b></span></td></tr>';
    if(openIt)h+=body;
-   else h+='<tr class="teachsec" data-open="'+esc(p.id)+'" style="cursor:pointer"><td colspan="4" style="background:#f7fafd;text-align:center;padding:7px;font-size:12px;color:#1a5fb4">اضغط على اسم الأخصائية لعرض أسطرها</td></tr>';
+   else h+='<tr class="teachsec" data-open="'+esc(p.id)+'" style="cursor:pointer"><td colspan="4" style="background:#f7fafd;text-align:center;padding:7px;font-size:12px;color:#1a5fb4">'+(p.f?'اضغط على اسم الأخصائية لعرض أسطرها':'اضغط على اسم الأستاذ لعرض أسطره')+'</td></tr>';
   });
  });
  box.innerHTML=h;
