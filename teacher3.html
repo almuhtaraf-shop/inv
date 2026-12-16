@@ -1002,8 +1002,7 @@ function tpTermRows(kind,key){
 }
 function tpTermSection(kind,key,withPrice){
  var rows=tpTermRows(kind,key), p=tpPageById(key);
- var nm=kind==='t'?('أ. '+(p?p.n:'')):('مدرسة '+key);
- var sc=kind==='t'?((p&&p.s)||''):key;
+ var ttl=kind==='t'?('أ. '+(p?p.n:'')+((p&&p.s)?' — مدرسة '+p.s:'')):('مدرسة '+key);
  var dd=new Date(), today=('0'+dd.getDate()).slice(-2)+'/'+('0'+(dd.getMonth()+1)).slice(-2)+'/'+dd.getFullYear();
  var tc=0,ta=0;
  rows.forEach(function(r){tc+=r.copies;ta+=r.amt});
@@ -1013,7 +1012,7 @@ function tpTermSection(kind,key,withPrice){
  }).join('');
  if(!body)body='<tr><td colspan="'+(withPrice?9:8)+'">مفيش بيانات</td></tr>';
  var foot='<tr><td colspan="3" style="font-weight:bold">الإجمالي</td><td style="font-weight:bold">'+tc+'</td><td>—</td><td colspan="3">'+rows.length+' مرحلة</td>'+(withPrice?'<td style="font-weight:bold">'+tpMoneyFmt(ta)+'</td>':'')+'</tr>';
- return '<h2>فاتورة نهاية الترم — '+esc(nm)+(sc?' — مدرسة '+esc(sc):'')+' — '+today+'</h2>'
+ return '<h2>فاتورة نهاية الترم — '+esc(ttl)+' — '+today+'</h2>'
  +'<table><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table>'
  +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>';
 }
