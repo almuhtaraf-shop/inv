@@ -524,14 +524,15 @@ function tpVchFor(st,sb){
  return out;
 }
 function tpInvHTML(st,sb){
- var p=TP_PAGE||{n:'',s:'',d:''}, pr=tpPrinted(st,sb), vs=tpVchFor(st,sb), got=0, nos=[];
- vs.forEach(function(v){got+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;if(v.no)nos.push(v.no)});
- var today=new Date().toLocaleDateString('ar-KW');
- var rows='<tr><td>'+esc(p.n)+'</td><td>'+esc(p.s)+'</td><td>'+esc(st)+'</td><td>'+esc(sb||p.d||'')+'</td><td>'+pr+'</td><td>'+got+'</td><td>'+(nos.join('، ')||'—')+'</td></tr>';
+ var p=TP_PAGE||{n:'',s:'',d:''}, pr=tpPrinted(st,sb), vs=tpVchFor(st,sb), got=0, nos=[], pp=0;
+ vs.forEach(function(v){got+=Number(String(v.got||'').replace(/[^0-9]/g,''))||0;if(v.no&&nos.indexOf(v.no)<0)nos.push(v.no)});
+ TP_ENT.forEach(function(e){if(!TP_PAGE||e.p!==TP_PAGE||e.st!==st)return;if(sb?e.sb!==sb:e.sb)return;pp+=Number(e.pg)||0});
+ var dd=new Date(), today=('0'+dd.getDate()).slice(-2)+'/'+('0'+(dd.getMonth()+1)).slice(-2)+'/'+dd.getFullYear();
+ var rows='<tr><td>'+esc(p.n)+'</td><td>'+esc(p.s)+'</td><td>'+esc(st)+'</td><td>'+esc(sb||p.d||'')+'</td><td>'+pr+'</td><td>'+pp+'</td><td>'+got+'</td><td>'+(nos.join('، ')||'—')+'</td></tr>';
  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة طلبية — '+esc(p.n)+' — '+esc(st)+'</title>'
  +'<style>body{font-family:Tahoma,Arial,sans-serif;color:#182536;padding:24px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 18px;color:#42566f}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #c7d4e4;padding:8px;text-align:center}th{background:#eef3fa}.foot{margin-top:22px;font-size:12.5px;color:#16845b;font-weight:bold}.sign{margin-top:36px;display:flex;justify-content:space-between;font-size:12.5px}@media print{body{padding:0}}</style></head><body>'
  +'<h1>شركة المحترف لتصوير المستندات</h1><h2>فاتورة طلبية مسلّمة — '+today+'</h2>'
- +'<table><thead><tr><th>المدرس</th><th>المدرسة</th><th>المرحلة</th><th>المادة</th><th>عدد النسخ</th><th>المستلم</th><th>رقم السند</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<table><thead><tr><th>المدرس</th><th>المدرسة</th><th>المرحلة</th><th>المادة</th><th>عدد النسخ</th><th>عدد الأوراق</th><th>المستلم</th><th>رقم السند</th></tr></thead><tbody>'+rows+'</tbody></table>'
  +'<div class="foot">الحالة: تم الاستلام ✓</div>'
  +'<div class="sign"><span>توقيع المستلم: ....................</span><span>الختم: ....................</span></div>'
  +'</body></html>';
