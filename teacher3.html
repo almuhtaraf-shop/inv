@@ -633,7 +633,7 @@ function tpBuildPage(){
    +'<td style="background:#f4f7fb"></td></tr>';
   subs.forEach(function(sb){
    var k=tpRowKey(st,sb),d=0;mine.forEach(function(e){if(e.st===st&&e.sb===sb)d+=e.q});
-   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+(tpPageForSub(g.s,g.st,sb)?' <span style="font-size:11px;color:#5a6b7d">— أ. '+esc(tpPageForSub(g.s,g.st,sb).n)+'</span>':'')+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+(tpPageForSub(TP_PAGE.s,st,sb)?' <span style="font-size:11px;color:#5a6b7d">— أ. '+esc(tpPageForSub(TP_PAGE.s,st,sb).n)+'</span>':'')+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
     +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(k)+'" value="'+esc(req[k]||'')+'"></td>'
     +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td>'
     +'<td class="rcv" style="white-space:nowrap">'+tpRecvCell(st,sb)+'</td></tr>';
