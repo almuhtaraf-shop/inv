@@ -1205,10 +1205,12 @@ var TP_SESS=null;
 try{TP_SESS=JSON.parse(localStorage.getItem('tpSess')||'null')}catch(e){TP_SESS=null}
 var TP_ME=null;
 var TP_CANWRITE=true;
+var TP_LINK='';
 
 function tpApi(body){
  body=body||{};
  if(TP_SESS&&TP_SESS.tok)body.s=TP_SESS.tok;
+ else if(TP_LINK)body.k=TP_LINK;
  return fetch(TP_EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
   .then(function(r){return r.json()})
   .catch(function(){return {ok:false,err:'net'}});
@@ -1348,6 +1350,15 @@ function tpStart(me){
 }
 
 (function(){
+ var k='';try{k=(new URLSearchParams(location.search).get('k')||'').trim()}catch(e){k=''}
+ if(k)TP_LINK=k;
+ if(TP_LINK){
+  tpApi({a:'read'}).then(function(r){
+   if(r&&r.ok&&r.me){tpStart(r.me)}
+   else{tpShowLogin('اللينك ده مش شغال — كلّم المحل.')}
+  });
+  return;
+ }
  if(TP_SESS&&TP_SESS.tok){
   tpApi({a:'session'}).then(function(r){
    if(r&&r.ok&&r.me){tpStart(r.me)}
