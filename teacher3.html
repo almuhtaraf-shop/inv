@@ -69,10 +69,10 @@ th{word-break:normal;overflow-wrap:break-word}
   <div class="foot">almuhtaraf-shop.github.io</div>
 </div>
 <script>
-var TP_FEED='https://docs.google.com/spreadsheets/d/13-l52JYnrC7Q6e0t8P_lw2AKFBb-q4g22wySCwW3iaQ/gviz/tq?tqx=responseHandler:__tpOrders&sheet='+encodeURIComponent('الطلبات');
+/* فيد الشيت العام اتشال — القراءة بقت من السيرفر */
 var TP_SHOP='96550246794';
-var TP_EXEC='https://script.google.com/macros/s/AKfycbz9lULMx76SVVegi2aYjcLBG0IYQQnBX-zu9_4dwG4KneRFi284sWhyvHO2HBcrfzLtAw/exec';
-var TP_TOK={'ياسر':'Nv5wCO3Eur2B','شاكر':'W13n93xr55te','عبد الحميد المنصوري':'HDDtvWcPudpX','هشام':'Anox2cHvyP7V','أشرف':'ZGZV446YIrix','إنسان':'XnPGMvNSWttp','هالة':'iXe3mnqSGbkv','رحاب':'Ow5K9starXCy','أحلام':'texjEXtFYRx3','فاتن':'lYxL6JhI1Kly'};
+var TP_EXEC='https://script.google.com/macros/s/AKfycbz-ald_NI38sHj3ORQYHemnFvVQf5Y9WXwmniENqPvoPM8HB_KWu6X3d0qYlclCY4_aUg/exec';
+/* أكواد المدرسين اتشالت من الصفحة — الدخول بقى بباسورد */
 var TP_RATE=0.006,TP_PKG=0.100;
 var TP_SCHOOLS=['السيف','السفر'];
 var TP_ORDER=['روضة أول','روضة تاني','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
@@ -161,7 +161,7 @@ var TP_PAGES=[
   'الثاني عشر':['الجغرافيا','التاريخ','دستور','الفلسفة','اللغة العربية','التربية الاسلامية','فرنسي','اللغة الانجليزية','الرياضيات','احصاء','الفيزياء','احياء','كيمياء']
  }}
 ];
-var TP_BUILD='v3';
+var TP_BUILD='v4-auth';
 var TP_ALTS={'روضة أول':['روضة اول','روضه اول','kg1'],'روضة تاني':['روضة ثاني','روضه تاني','kg2']};
 function tpNorm(s){return String(s==null?'':s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\s+/g,' ').trim().toLowerCase()}
 function tpCore(s){return tpNorm(s).replace(/^ال/,'')}
@@ -230,13 +230,11 @@ var TP_DELIV={};
 function tpDelivOf(){return null}
 var TP_MGR=false,TP_MGR_NAME='رضا',TP_MGR_TITLE={'رضا':'مدير المرحلة الثانوية','لبنى':'السكرتير العام لمدارس السيف والسفر','إيهاب':'مدير المرحلة المتوسطة'},TP_MGR_PFX={'رضا':'الأستاذ ','لبنى':'أبلة ','إيهاب':'الأستاذ '},TP_ALL=[],TP_ENT=[],TP_PAGE=null,TP_SCHOOL='all',TP_SUBJ='',TP_SEL=-1,TP_TCH='';
 var TP_MSCOPE='';
+var TP_HINT='';
 (function(){
  var q=new URLSearchParams(location.search),t=(q.get('t')||'').trim(),m=(q.get('m')||'').trim();
- TP_MGR=(m==='1')||(m==='2')||(m==='3')||(t==='رضا')||(t==='مدير')||(t==='لبنى')||(t==='إيهاب');
- if(m==='2'||t==='لبنى')TP_MGR_NAME='لبنى';
- if(m==='3'||t==='إيهاب')TP_MGR_NAME='إيهاب';
- if(TP_MGR&&!TP_MSCOPE)TP_SCHOOL=TP_SCHOOLS[0];
- if(!TP_MGR&&t)TP_PAGE=tpPageOf(t)||{id:'x'+tpNorm(t),n:t,d:(q.get('d')||'').trim(),s:(q.get('s')||'').trim(),stages:TP_G5};
+ if(m==='1')TP_HINT='رضا';else if(m==='2')TP_HINT='لبنى';else if(m==='3')TP_HINT='إيهاب';
+ else if(t)TP_HINT=t;
 })();
 var TP_SECT='';try{TP_SECT=(new URLSearchParams(location.search).get('s')||'').trim()}catch(e){}
 var TP_GROUPS={'العلوم':['العلوم','الفيزياء','احياء','أحياء','كيمياء','جيولوجيا'],'الاجتماعيات':['اجتماعيات','الجغرافيا','جغرافيا','التاريخ','علم نفس','دستور','الفلسفة'],'اللغة العربية':['اللغة العربية','عربي','العربية'],'اللغة الإنجليزية':['اللغة الإنجليزية','اللغة الانجليزية','إنجليزي','انجليزي'],'التربية الإسلامية':['التربية الإسلامية','التربية الاسلامية','اسلامية','إسلامية'],'الفرنسي':['فرنسي','الفرنسية','اللغة الفرنسية'],'الإحصاء':['احصاء','الإحصاء']};
@@ -313,7 +311,6 @@ function tpPaidBanner(){
  box.innerHTML=h;box.style.display='';
 }
 var TP_VCH=[];
-var TP_VCHFEED='https://docs.google.com/spreadsheets/d/13-l52JYnrC7Q6e0t8P_lw2AKFBb-q4g22wySCwW3iaQ/gviz/tq?tqx=responseHandler:__tpVch&sheet='+encodeURIComponent('التسليم');
 function tpVchParse(resp){
  var rows=(resp&&resp.table&&resp.table.rows)||[],cols=(resp&&resp.table&&resp.table.cols)||[];
  if(!rows.length)return [];
@@ -331,13 +328,7 @@ function tpVchParse(resp){
  });
  return out.reverse();
 }
-function tpVchFetch(){
- var s=document.createElement('script'),done=false;
- window.__tpVch=function(resp){done=true;try{TP_VCH=tpVchParse(resp);tpVchRender();if(TP_MGR){tpMgrTable()}else if(TP_PAGE){tpBuildPage()}}catch(e){}finally{if(s.parentNode)s.parentNode.removeChild(s)}};
- s.onerror=function(){if(s.parentNode)s.parentNode.removeChild(s)};
- s.src=TP_VCHFEED+'&t='+Date.now();
- document.head.appendChild(s);
-}
+function tpVchFetch(){/* البيانات بتيجي مع tpFetch */}
 function tpPhoneByKey(k){return String(TP_PHONES[k]||'').replace(/[^0-9]/g,'')}
 function tpVchAmt(v){
  var sc=tpCore(v.school||''),st=tpCore(v.stage||''),sb=tpCore(v.subj||'');
@@ -595,26 +586,19 @@ function tpRecvBind(){
    var v=Number(String(inp&&inp.value||'').replace(/[^0-9]/g,''))||rem;
    if(v>rem){v=rem}
    if(!(v>0)){alert('اكتب الكمية المستلمة');return}
-   var tok=TP_TOK[TP_PAGE.n]||'';
-   if(!tok){alert('مفيش كود للمدرس ده');return}
    b.disabled=true;b.textContent='...';
-   var done=false;
-   window.__tpRecv=function(resp){
-    done=true;b.disabled=false;
+   tpApi({a:'deliver',stage:st,subject:sb,need:pr,got:(dl+v)}).then(function(resp){
+    b.disabled=false;
     if(resp&&resp.ok){
      b.parentNode.innerHTML='<span style="font-size:11.5px;color:#16845b;font-weight:bold">سند '+esc(String(resp.voucher||''))+' ✓</span>'
       +'<div style="font-size:11px;color:#5a6b7d;margin-top:2px">استلمت '+v+' — الباقي '+(rem-v)+'</div>';
-     tpFetch();tpVchFetch();
+     tpFetch();
     }else{
      b.textContent='سجّل الاستلام';
+     if(resp&&resp.err==='auth'){tpSessClear();tpShowLogin('الجلسة خلصت — سجّل دخول تاني.');return}
      alert('مش قادر أسجّل الاستلام دلوقتي — جرّب تاني');
     }
-   };
-   var qs='k='+encodeURIComponent(tok)+'&a=deliver&stage='+encodeURIComponent(st)
-    +'&subject='+encodeURIComponent(sb)+'&need='+pr+'&got='+(dl+v)+'&callback=__tpRecv&t='+Date.now();
-   var sc=document.createElement('script');sc.src=TP_EXEC+'?'+qs;
-   sc.onerror=function(){if(!done){done=true;b.disabled=false;b.textContent='تم الاستلام';alert('النت قطع — جرّب تاني')}};
-   document.head.appendChild(sc);
+   });
   };
  });
 }
@@ -1094,17 +1078,21 @@ function tpRefresh(){
 }
 function tpFetch(){
  if(!TP_MGR&&!TP_PAGE)return;
- var s=document.createElement('script'),done=false;
- window.__tpOrders=function(resp){
-  done=true;
-  try{TP_ALL=tpParse(resp);tpRefresh();var u=document.getElementById('upd');if(u)u.textContent='الأرقام محدّثة '+new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'})}
-  catch(e){tpErr('الرد من الشيت مش مفهوم — جرّب تحديث الصفحة.')}
-  finally{if(s.parentNode)s.parentNode.removeChild(s)}
- };
- s.onerror=function(){if(!done)tpErr('مش قادر أجيب أرقام الشيت دلوقتي (النت؟). الكتابة والإرسال شغالين عادي.');if(s.parentNode)s.parentNode.removeChild(s)};
- s.src=TP_FEED+'&t='+Date.now();
- document.head.appendChild(s);
- setTimeout(function(){if(!done)tpErr('مش قادر أجيب أرقام الشيت دلوقتي (النت؟). الكتابة والإرسال شغالين عادي.')},12000);
+ tpApi({a:'read'}).then(function(r){
+  if(!r||!r.ok){
+   if(r&&r.err==='auth'){tpSessClear();tpShowLogin('الجلسة خلصت — سجّل دخول تاني.');return}
+   tpErr('مش قادر أجيب أرقام الشيت دلوقتي (النت؟).');
+   return;
+  }
+  try{
+   TP_ALL=tpParse((r.data&&r.data.orders)||{});
+   TP_VCH=tpVchParse((r.data&&r.data.vch)||{});
+   tpRefresh();
+   if(TP_MGR){tpMgrTable();tpVchRender()}else if(TP_PAGE){tpBuildPage()}
+   var u=document.getElementById('upd');
+   if(u)u.textContent='الأرقام محدّثة '+new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){tpErr('الرد مش مفهوم — جرّب تحديث الصفحة.')}
+ });
 }
 function tpMsg(){
  var req=tpGetReq(),lines=[];
@@ -1162,12 +1150,9 @@ function tpOrdSave(){
    if(msg)msg.textContent='مش قادر أحفظ الطلب — جرّب تاني';
   }
  };
- var qs='k='+encodeURIComponent(TP_TOK[name]||'')+'&a=order&items='+encodeURIComponent(JSON.stringify(items))+'&callback=__tpOrd&t='+Date.now();
- var sc=document.createElement('script');sc.src=TP_EXEC+'?'+qs;
- sc.onerror=function(){if(!done){btn.disabled=false;if(msg)msg.textContent='النت قطع — جرّب تاني'}};
- document.head.appendChild(sc);
+ tpApi({a:'order','for':name,items:items}).then(function(resp){__tpOrd(resp)});
 }
-(function(){
+function tpInitApp(){
  var who=document.getElementById('who');
  if(TP_MGR){
   who.innerHTML=(TP_MGR_PFX[TP_MGR_NAME]||'الأستاذ ')+TP_MGR_NAME+' — '+(TP_MGR_TITLE[TP_MGR_NAME]||'مدير المدارس')+(TP_MSCOPE?' — مدرسة '+TP_MSCOPE:'')+'<br><span style="font-size:12px;color:#9fb8d6">اختر المدرسة لعرض طلباتهم</span>';
@@ -1181,7 +1166,7 @@ function tpOrdSave(){
   var vc=document.createElement('div');vc.id='vchCard';vc.className='card';vc.style.marginTop='12px';
   bt.parentNode.insertBefore(vc,bt.nextSibling);
   tpVchFetch();
-  tpOrdInit();
+  if(TP_CANWRITE){tpOrdInit()}else{who.innerHTML+="<br>عرض فقط — مش مسموح بإضافة طلبات"}
  } else if(TP_PAGE){
   who.innerHTML=tpTitle(TP_PAGE)+esc(TP_PAGE.n)+(TP_SECT?' — قسم '+esc(TP_SECT):(TP_PAGE.d?' — '+esc(TP_PAGE.d):''))+'<br><span style="font-size:12px;color:#9fb8d6">مدرسة '+esc(TP_PAGE.s)+'</span>';
   document.title='طلب تصوير — '+tpTitle(TP_PAGE)+TP_PAGE.n;
@@ -1208,14 +1193,169 @@ function tpOrdSave(){
      if(hint)hint.innerHTML='مش قادر أسجّل الطلب دلوقتي — <a href="'+wa+'" target="_blank" rel="noopener">ابعته على واتساب</a>';
     }
    };
-   var qs='k='+encodeURIComponent(TP_TOK[TP_PAGE.n]||'')+'&a=order&items='+encodeURIComponent(JSON.stringify(items))+'&callback=__tpOrder&t='+Date.now();
-   var sc=document.createElement('script');sc.src=TP_EXEC+'?'+qs;
-   sc.onerror=function(){if(!done){btn.disabled=false;if(hint)hint.innerHTML='النت قطع — <a href="'+wa+'" target="_blank" rel="noopener">ابعته على واتساب</a>'}};
-   document.head.appendChild(sc);
+   tpApi({a:'order',items:items}).then(function(resp){__tpOrder(resp)});
   };
  }
  if(TP_MGR){var ths=document.querySelectorAll('#tblCard thead th');if(ths&&ths.length>=3){ths[1].textContent='أوراق';ths[2].textContent='تم تصويره'}}
  if(TP_MGR||TP_PAGE){if(!TP_MGR){tpSectBuild();tpBuildPage();tpVchFetch()}tpFetch()}
+}
+
+/* ==================== تسجيل الدخول ==================== */
+var TP_SESS=null;
+try{TP_SESS=JSON.parse(localStorage.getItem('tpSess')||'null')}catch(e){TP_SESS=null}
+var TP_ME=null;
+var TP_CANWRITE=true;
+
+function tpApi(body){
+ body=body||{};
+ if(TP_SESS&&TP_SESS.tok)body.s=TP_SESS.tok;
+ return fetch(TP_EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+  .then(function(r){return r.json()})
+  .catch(function(){return {ok:false,err:'net'}});
+}
+function tpSessSave(tok){TP_SESS={tok:tok};try{localStorage.setItem('tpSess',JSON.stringify(TP_SESS))}catch(e){}}
+function tpSessClear(){TP_SESS=null;try{localStorage.removeItem('tpSess')}catch(e){}}
+
+var TP_PEOPLE=TP_PAGES.map(function(p){return {id:p.id,n:p.n,r:'teacher'}}).concat([
+ {id:'reda',n:'رضا',r:'manager'},{id:'lobna',n:'لبنى',r:'manager'},{id:'ehab',n:'إيهاب',r:'manager'},
+ {id:'mostafa',n:'مصطفى محمد',r:'admin'},{id:'nasser',n:'ناصر العارف',r:'staff'},{id:'ahmed',n:'أحمد طلعت',r:'staff'}
+]);
+
+function tpErrMsg(e,wait){
+ var m={'bad_pw':'الباسورد غلط','bad_code':'الكود غلط','code_expired':'الكود انتهت صلاحيته — اطلب كود جديد من المحل',
+  'no_password':'لسه مفيش باسورد للحساب ده — استخدم «أول مرة» وكود التفعيل','already':'الحساب ده عنده باسورد بالفعل — اكتبه، أو اطلب من المحل يصفّره',
+  'weak_pw':'الباسورد قصير — ٦ حروف على الأقل','locked':'الحساب مقفول مؤقتًا — جرّب بعد '+(wait||'')+' دقيقة',
+  'net':'النت قطع — جرّب تاني','auth':'الجلسة خلصت — سجّل دخول تاني','bad_person':'اختار اسمك الأول','view_only':'الحساب ده للعرض بس — مش مسموح بإضافة طلبات أو تسجيل استلام'};
+ return m[e]||'حصلت مشكلة — جرّب تاني';
+}
+
+function tpAuthRemove(){var a=document.getElementById('auth');if(a&&a.parentNode)a.parentNode.removeChild(a)}
+
+function tpShowLogin(msg){
+ tpAuthRemove();
+ var opts=TP_PEOPLE.map(function(p){
+  var sel=(tpNorm(p.n)===tpNorm(TP_HINT))?' selected':'';
+  return '<option value="'+esc(p.id)+'"'+sel+'>'+esc(p.n)+(p.r==='manager'?' — مدير':'')+'</option>';
+ }).join('');
+ var d=document.createElement('div');
+ d.id='auth';
+ d.style.cssText='position:fixed;inset:0;background:#f4f7fb;z-index:9999;overflow:auto;padding:16px';
+ d.innerHTML='<div style="max-width:430px;margin:6vh auto 0;background:#fff;border:1px solid #dde5ef;border-radius:14px;padding:18px">'
+  +'<div style="font-size:16px;font-weight:bold;color:#14243a">دخول — شركة المحترف</div>'
+  +'<div style="font-size:12.5px;color:#5b6b80;margin:4px 0 14px">اختار اسمك واكتب الباسورد.</div>'
+  +'<div id="auMsg" style="font-size:12.5px;color:#9a3412;margin-bottom:10px'+(msg?'':' ;display:none')+'">'+esc(msg||'')+'</div>'
+  +'<select id="auId" style="width:100%;padding:12px;font-size:15px;font-family:inherit;border:1px solid #c7d4e4;border-radius:10px;background:#fff;margin-bottom:10px">'+opts+'</select>'
+  +'<input id="auPw" type="password" placeholder="الباسورد" autocomplete="current-password" style="width:100%;padding:12px;font-size:15px;font-family:inherit;border:1px solid #c7d4e4;border-radius:10px;margin-bottom:10px">'
+  +'<button type="button" id="auGo" class="btn">دخول</button>'
+  +'<div style="margin-top:16px;border-top:1px solid #e6edf5;padding-top:12px;line-height:2">'
+  +'<a href="#" id="auFirst" style="font-size:13px;color:#1a5fb4;text-decoration:none">أول مرة؟ عندي كود تفعيل</a><br>'
+  +'<span style="font-size:11.5px;color:#8a99ad">نسيت الباسورد؟ كلّم المحل يطلعلك كود جديد.</span></div>'
+  +'</div>';
+ document.body.appendChild(d);
+ document.getElementById('auGo').onclick=tpDoLogin;
+ document.getElementById('auPw').onkeydown=function(e){if(e.key==='Enter')tpDoLogin()};
+ document.getElementById('auFirst').onclick=function(e){e.preventDefault();tpShowSetup()};
+}
+
+function tpShowSetup(){
+ tpAuthRemove();
+ var opts=TP_PEOPLE.map(function(p){
+  var sel=(tpNorm(p.n)===tpNorm(TP_HINT))?' selected':'';
+  return '<option value="'+esc(p.id)+'"'+sel+'>'+esc(p.n)+(p.r==='manager'?' — مدير':'')+'</option>';
+ }).join('');
+ var d=document.createElement('div');
+ d.id='auth';
+ d.style.cssText='position:fixed;inset:0;background:#f4f7fb;z-index:9999;overflow:auto;padding:16px';
+ d.innerHTML='<div style="max-width:430px;margin:6vh auto 0;background:#fff;border:1px solid #dde5ef;border-radius:14px;padding:18px">'
+  +'<div style="font-size:16px;font-weight:bold;color:#14243a">أول مرة — اختار باسوردك</div>'
+  +'<div style="font-size:12.5px;color:#5b6b80;margin:4px 0 14px">اكتب كود التفعيل اللي المحل اداهولك، وبعده اختار باسورد.</div>'
+  +'<div id="auMsg" style="font-size:12.5px;color:#9a3412;margin-bottom:10px;display:none"></div>'
+  +'<select id="auId" style="width:100%;padding:12px;font-size:15px;font-family:inherit;border:1px solid #c7d4e4;border-radius:10px;background:#fff;margin-bottom:10px">'+opts+'</select>'
+  +'<input id="auCode" placeholder="كود التفعيل" autocapitalize="characters" autocomplete="off" style="width:100%;padding:12px;font-size:15px;font-family:inherit;border:1px solid #c7d4e4;border-radius:10px;margin-bottom:10px;text-align:center;letter-spacing:2px">'
+  +'<input id="auPw" type="password" placeholder="الباسورد الجديد" autocomplete="new-password" style="width:100%;padding:12px;font-size:15px;font-family:inherit;border:1px solid #c7d4e4;border-radius:10px;margin-bottom:10px">'
+  +'<input id="auPw2" type="password" placeholder="تأكيد الباسورد" autocomplete="new-password" style="width:100%;padding:12px;font-size:15px;font-family:inherit;border:1px solid #c7d4e4;border-radius:10px;margin-bottom:10px">'
+  +'<button type="button" id="auGo" class="btn">تفعيل ودخول</button>'
+  +'<div style="margin-top:16px;border-top:1px solid #e6edf5;padding-top:12px">'
+  +'<a href="#" id="auBack" style="font-size:13px;color:#1a5fb4;text-decoration:none">رجوع للدخول</a></div>'
+  +'</div>';
+ document.body.appendChild(d);
+ document.getElementById('auGo').onclick=tpDoSetup;
+ document.getElementById('auBack').onclick=function(e){e.preventDefault();tpShowLogin('')};
+}
+
+function tpAuthMsg(t){var m=document.getElementById('auMsg');if(m){m.style.display='';m.textContent=t||''}}
+function tpAuthBusy(b){var x=document.getElementById('auGo');if(x){x.disabled=!!b;x.textContent=b?'...':(document.getElementById('auCode')?'تفعيل ودخول':'دخول')}}
+
+function tpDoLogin(){
+ var id=(document.getElementById('auId')||{}).value||'';
+ var pw=(document.getElementById('auPw')||{}).value||'';
+ if(!id){tpAuthMsg('اختار اسمك');return}
+ if(!pw){tpAuthMsg('اكتب الباسورد');return}
+ tpAuthBusy(true);
+ tpApi({a:'login',id:id,pw:pw}).then(function(r){
+  tpAuthBusy(false);
+  if(r&&r.ok&&r.s){tpSessSave(r.s);tpStart(r.me);return}
+  tpAuthMsg(tpErrMsg(r&&r.err,r&&r.wait));
+ });
+}
+
+function tpDoSetup(){
+ var id=(document.getElementById('auId')||{}).value||'';
+ var code=(document.getElementById('auCode')||{}).value||'';
+ var pw=(document.getElementById('auPw')||{}).value||'';
+ var pw2=(document.getElementById('auPw2')||{}).value||'';
+ if(!id){tpAuthMsg('اختار اسمك');return}
+ if(!code){tpAuthMsg('اكتب كود التفعيل');return}
+ if(!pw||pw.length<6){tpAuthMsg('الباسورد ٦ حروف على الأقل');return}
+ if(pw!==pw2){tpAuthMsg('الباسوردين مش زي بعض');return}
+ tpAuthBusy(true);
+ tpApi({a:'setup',id:id,code:code,pw:pw}).then(function(r){
+  tpAuthBusy(false);
+  if(r&&r.ok&&r.s){tpSessSave(r.s);tpStart(r.me);return}
+  tpAuthMsg(tpErrMsg(r&&r.err));
+ });
+}
+
+function tpUserBar(me){
+ var hd=document.querySelector('.hd');
+ if(!hd||document.getElementById('logoutA'))return;
+ var d=document.createElement('div');
+ d.style.cssText='margin-top:7px';
+ d.innerHTML='<a href="#" id="logoutA" style="color:#9fb8d6;font-size:11.5px;text-decoration:none">خروج — '+esc(me.name)+'</a>';
+ hd.appendChild(d);
+ document.getElementById('logoutA').onclick=function(e){
+  e.preventDefault();
+  tpApi({a:'logout'}).then(function(){tpSessClear();location.reload()});
+ };
+}
+
+function tpStart(me){
+ TP_ME=me;
+ TP_CANWRITE=(me.role==='teacher')||(me.canWrite!==false);
+ TP_MGR=(me.role==='manager')||(me.role==='staff')||(me.role==='admin');
+ if(TP_MGR){
+  TP_MGR_NAME=me.name;
+  if(me.role==='staff'||me.role==='admin'){TP_MGR_TITLE[me.name]=me.title||'المحل';if(!TP_MGR_PFX[me.name])TP_MGR_PFX[me.name]='الأستاذ '}
+  TP_MSCOPE=(me.schools&&me.schools.length===1)?me.schools[0]:'';
+  TP_SCHOOL=TP_MSCOPE||TP_SCHOOLS[0];
+ }else{
+  TP_PAGE=tpPageOf(me.name);
+  if(!TP_PAGE){tpShowLogin('مفيش صفحة مسجّلة للأستاذ '+me.name+' — كلّم المحل.');return}
+ }
+ tpAuthRemove();
+ tpInitApp();
+ tpUserBar(me);
+}
+
+(function(){
+ if(TP_SESS&&TP_SESS.tok){
+  tpApi({a:'session'}).then(function(r){
+   if(r&&r.ok&&r.me){tpStart(r.me)}
+   else{tpSessClear();tpShowLogin('الجلسة خلصت — سجّل دخول تاني.')}
+  });
+ }else{
+  tpShowLogin('');
+ }
 })();
 
 </script>
