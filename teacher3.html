@@ -33,6 +33,14 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
 .err{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:10px;display:none}
 .foot{font-size:11.5px;color:#8a99ad;text-align:center;padding:6px 0 22px}
 .upd{font-size:11px;color:#8a99ad;text-align:center;margin-top:6px}
+
+.stgbtn{display:block;line-height:1.35}
+.sbnm{display:block}
+.tch{display:block;white-space:nowrap;font-size:10.5px;color:#5a6b7d;margin-top:2px}
+.arw{color:#8a99ad;font-size:11px}
+
+th{word-break:normal;overflow-wrap:break-word}
+.sbnm{word-break:normal;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -45,7 +53,7 @@ input[type=number]:focus{outline:2px solid #1a5fb4;border-color:#1a5fb4}
   <div id="depts" style="display:none;margin-bottom:10px"></div>
   <div class="card" id="tblCard">
     <table>
-      <thead><tr><th style="width:26%">المرحلة</th><th style="width:24%">المطلوب تصويره</th><th style="width:26%">الإجمالي الذي تم تصويره</th><th style="width:24%">الاستلام</th></tr></thead>
+      <thead><tr><th style="width:40%">المرحلة</th><th style="width:20%">المطلوب تصويره</th><th style="width:18%">الإجمالي الذي تم تصويره</th><th style="width:22%">الاستلام</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="tot">
@@ -90,9 +98,9 @@ var TP_PAGES=[
   'السابع':['الرياضيات'],
   'الثامن':['الرياضيات'],
   'التاسع':['الرياضيات'],
-  'العاشر':['الرياضيات'],
-  'الحادي عشر':['الرياضيات'],
-  'الثاني عشر':['الرياضيات']
+  'العاشر':['الرياضيات — جزء أول','الرياضيات — جزء ثاني'],
+  'الحادي عشر':['الرياضيات — جزء أول','الرياضيات — جزء ثاني'],
+  'الثاني عشر':['الرياضيات — جزء أول','الرياضيات — جزء ثاني']
 }},
  {id:'hamid',n:'عبد الحميد المنصوري',d:'التربية الإسلامية',s:'السيف',stages:TP_G5,subsBy:{
   'الخامس':['التربية الإسلامية'],
@@ -263,7 +271,7 @@ function tpEntries(){
   var st=tpStageOf(r.grade,p.stages);if(!st)return;
   var hasSubs=tpHasSubs(p);
   var subj=hasSubs?(tpSubMatch(r.subj,tpSubsOfPage(p))||tpNorm(r.subj)):(p.d||'');
-  if(hasSubs&&!subj){var uniq=tpSubsOfPage(p);if(uniq.length===1)subj=uniq[0];}
+  if(hasSubs&&!subj){var uniq=(p.id==='shaker')?tpSubsForStage(p,st):tpSubsOfPage(p);if(uniq.length===1)subj=uniq[0];}
   if(hasSubs&&!subj)return;
   var q=tpNum(r.qty);
   var pgk=tpPgmfKey(p,st,(hasSubs?subj:''));
@@ -620,7 +628,7 @@ function tpBuildPage(){
   var stDone=0;mine.forEach(function(e){if(e.st===st)stDone+=e.q});
   if(!withSubs){
    var fk=tpRowKey(st,'');
-   h+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(st)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+   h+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(st)+' <span class="arw">▾</span></span></td>'
     +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(fk)+'" value="'+esc(req[fk]||'')+'"></td>'
     +'<td><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td>'
     +'<td class="rcv" style="text-align:center;vertical-align:middle">'+tpRecvCell(st,'')+'</td></tr>';
@@ -632,18 +640,19 @@ function tpBuildPage(){
    +'<td style="background:#f4f7fb"><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td>'
    +'<td style="background:#f4f7fb"></td></tr>';
   subs.forEach(function(sb){
-   var k=tpRowKey(st,sb),d=0;mine.forEach(function(e){if(e.st===st&&e.sb===sb)d+=e.q});
-   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'">'+esc(sb)+(tpPageForSub(TP_PAGE.s,st,sb)?' <span style="font-size:11px;color:#5a6b7d">— أ. '+esc(tpPageForSub(TP_PAGE.s,st,sb).n)+'</span>':'')+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+   var k=tpRowKey(st,sb),d=0;var pgx=TP_PAGE;mine.forEach(function(e){if(e.st===st&&e.sb===sb)d+=e.q});
+   h+='<tr class="subrow" data-k="'+esc(k)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(k)+'"><span class="sbnm">'+esc(sb)+' <span class="arw">▾</span></span>'+(pgx?'<span class="tch">'+esc(tpTitle(pgx)+pgx.n)+'</span>':'')+'</span></td>'
     +'<td><input type="number" min="0" inputmode="numeric" data-k="'+esc(k)+'" value="'+esc(req[k]||'')+'"></td>'
     +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td>'
-    +'<td class="rcv" style="white-space:nowrap">'+tpRecvCell(st,sb)+'</td></tr>';
+    +'<td class="rcv">'+tpRecvCell(st,sb)+'</td></tr>';
    h+='<tr class="detrow" data-det="'+esc(k)+'" style="display:none"><td colspan="3" style="padding:0">'+tpDetails(st,sb)+'</td></tr>';
   });
  });
  box.innerHTML=h;
+ box.querySelectorAll('.tch').forEach(function(el){var fs=10.5;while(el.scrollWidth>el.clientWidth+1&&fs>8.4){fs-=0.5;el.style.fontSize=fs.toFixed(1)+'px'}});
  box.querySelectorAll('.stgbtn').forEach(function(b){b.onclick=function(){
   var k=b.getAttribute('data-k'),row=box.querySelector('.detrow[data-det="'+k+'"]');if(!row)return;
-  var open=row.style.display!=='none';row.style.display=open?'none':'';b.querySelector('span').textContent=open?'▾':'▴';
+  var open=row.style.display!=='none';row.style.display=open?'none':'';var aw=b.querySelector('.arw');if(aw)aw.textContent=open?'▾':'▴';
  }});
  box.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){
   var k=inp.getAttribute('data-k'),o=tpGetReq(),v=inp.value.replace(/[^0-9]/g,'');inp.value=v;
@@ -868,7 +877,7 @@ function tpMgrTable(){
     var stDone=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p===p&&e.st===st)stDone+=e.q});
     if(!withSubs){
      var fk=tpRowKey(st,'');rowsN++;
-     body+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(st)+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+     body+='<tr class="strow" data-k="'+esc(fk)+'"><td class="stg"><span class="stgbtn" data-k="'+esc(fk)+'">'+esc(st)+' <span class="arw">▾</span></span></td>'
       +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey(p,st,''))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey(p,st,'')]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
       +'<td><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td>'
       +'<td>'+tpRecvCellM(sc,st,'',p)+'</td></tr>';
@@ -879,7 +888,7 @@ function tpMgrTable(){
     body+='<tr class="strow"><td class="stg" style="background:#f4f7fb">'+esc(st)+'</td><td style="background:#f4f7fb"><span style="color:#9aa9bb">—</span></td><td style="background:#f4f7fb"><span class="cnt'+(stDone?'':' zero')+'">'+(stDone||'—')+'</span></td><td style="background:#f4f7fb"><span style="color:#9aa9bb">—</span></td></tr>';
     subs.forEach(function(sb){
      var kk=tpRowKey(st,sb),d=0;TP_ENT.forEach(function(e){if(tpMatch(e)&&e.p===p&&e.st===st&&e.sb===sb)d+=e.q});
-     body+='<tr class="subrow" data-k="'+esc(kk)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(kk)+'">'+esc(sb||'—')+' <span style="color:#8a99ad;font-size:11px">▾</span></span></td>'
+     body+='<tr class="subrow" data-k="'+esc(kk)+'"><td style="text-align:right;padding-right:14px;font-size:13px;color:#33465f"><span class="stgbtn" data-k="'+esc(kk)+'">'+esc(sb||'—')+' <span class="arw">▾</span></span></td>'
       +'<td><input type="number" class="pgf" data-g="'+esc(tpPgmfKey(p,st,sb))+'" min="0" inputmode="numeric" value="'+esc(TP_PGMF[tpPgmfKey(p,st,sb)]||'')+'" style="width:52px;padding:4px;font-size:12px;text-align:center;border:1px solid #c7d4e4;border-radius:7px;font-family:inherit"></td>'
       +'<td><span class="cnt'+(d?'':' zero')+'">'+(d||'—')+'</span></td>'
       +'<td>'+tpRecvCellM(sc,st,sb,p)+'</td></tr>';
@@ -898,7 +907,7 @@ function tpMgrTable(){
  box.innerHTML=h;
  box.querySelectorAll('.stgbtn').forEach(function(b){b.onclick=function(){
   var k=b.getAttribute('data-k'),row=box.querySelector('.detrow[data-det="'+k+'"]');if(!row)return;
-  var open=row.style.display!=='none';row.style.display=open?'none':'';b.querySelector('span').textContent=open?'▾':'▴';
+  var open=row.style.display!=='none';row.style.display=open?'none':'';var aw=b.querySelector('.arw');if(aw)aw.textContent=open?'▾':'▴';
  }});
  box.querySelectorAll('.pgf').forEach(function(inp){inp.oninput=function(){
   var g=inp.getAttribute('data-g'),v=inp.value.replace(/[^0-9]/g,'');inp.value=v;
