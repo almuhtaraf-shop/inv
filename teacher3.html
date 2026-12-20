@@ -1206,7 +1206,6 @@ try{TP_SESS=JSON.parse(localStorage.getItem('tpSess')||'null')}catch(e){TP_SESS=
 var TP_ME=null;
 var TP_CANWRITE=true;
 var TP_LINK='';
-var TP_OLDK={'ياسر':'Nv5wCO3Eur2B','شاكر':'W13n93xr55te','عبد الحميد المنصوري':'HDDtvWcPudpX','هشام':'Anox2cHvyP7V','أشرف':'ZGZV446YIrix','إنسان':'XnPGMvNSWttp','هالة':'iXe3mnqSGbkv','رحاب':'Ow5K9starXCy','أحلام':'texjEXtFYRx3','فاتن':'lYxL6JhI1Kly'};
 
 function tpApi(body){
  body=body||{};
@@ -1353,7 +1352,7 @@ function tpStart(me){
 (function(){
  var q0=new URLSearchParams(location.search);
  var k='';try{k=(q0.get('k')||'').trim()}catch(e){k=''}
- if(!k){var t0='';try{t0=(q0.get('t')||'').trim()}catch(e){t0=''}if(t0&&TP_OLDK[t0])k=TP_OLDK[t0]}
+ if(!k){var t0='';try{t0=(q0.get('t')||'').trim()}catch(e){t0=''}if(t0)k=t0}
  if(k)TP_LINK=k;
  if(TP_LINK){
   tpApi({a:'read'}).then(function(r){
