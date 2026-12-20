@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صفحات الصفوف — معاينة</title>
+<style>
+html,body{margin:0;padding:0;background:#f2f6fb}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+.pvbar{background:#8a5a00;color:#fff;font-size:12px;padding:7px 12px;text-align:center;font-weight:700}
+#gradeWrap{max-width:520px;margin:0 auto;padding:0 0 26px}
+#gradeWrap *{box-sizing:border-box}
+#gradeWrap .ghero{background:linear-gradient(160deg,#0e2a47,#123f6b);color:#fff;padding:18px 18px 16px;border-radius:0 0 20px 20px}
+#gradeWrap .gbrand{font-size:11px;opacity:.85}
+#gradeWrap .gschool{font-size:22px;margin:6px 0 10px;font-weight:800}
+#gradeWrap .gchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#gradeWrap .gchip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+#gradeWrap .gteacher{font-size:13px;opacity:.95;border-top:1px solid rgba(255,255,255,.18);padding-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gradeWrap .gcard{background:#fff;border:1px solid #dde7f2;border-radius:16px;padding:14px 16px;margin:14px;box-shadow:0 6px 16px rgba(14,42,71,.06)}
+#gradeWrap h2{font-size:15px;margin:0 0 10px;color:#0e2a47}
+#gradeWrap .gmemos{list-style:none;margin:0;padding:0}
+#gradeWrap .gmemos li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px dashed #e5edf6;font-size:14px}
+#gradeWrap .gmemos li:last-child{border-bottom:0}
+#gradeWrap .gmemos .mname{flex:1;font-weight:700;color:#16324f}
+#gradeWrap .gmemos .mnum{font-weight:800;color:#12633b;white-space:nowrap}
+#gradeWrap .gmemos .mpages{color:#6b7f95;font-size:12px;white-space:nowrap}
+#gradeWrap .gempty{color:#6b7f95;font-size:13px}
+#gradeWrap label{display:block;margin:12px 0 5px;font-size:13px;font-weight:700;color:#27476f}
+#gradeWrap input,#gradeWrap select{width:100%;padding:11px 12px;border:1px solid #cfdae8;border-radius:11px;font:inherit;background:#fbfdff}
+#gradeWrap .row2{display:flex;gap:10px}
+#gradeWrap .row2>div{flex:1}
+#gradeWrap .gbtn{margin-top:16px;width:100%;padding:14px;border:0;border-radius:12px;background:#12633b;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#gradeWrap .gnote{font-size:12px;color:#5b718c;margin-top:10px;line-height:1.6}
+#gradeWrap .gmsg{margin-top:12px;padding:10px 12px;border-radius:11px;font-size:13px}
+#gradeWrap .gmsg.ok{background:#e9f7ee;color:#14663c;border:1px solid #bfe4cd}
+#gradeWrap .gsum{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#27476f}
+#gradeWrap .gsum b{font-size:16px;color:#0e2a47}
+#gradeWrap .ggrade{padding:12px 14px}
+#gradeWrap .growtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+#gradeWrap .growtop b{font-size:15px;color:#0e2a47}
+#gradeWrap .gcounts{font-size:12px;color:#12633b;font-weight:800;white-space:nowrap}
+#gradeWrap .glink{display:flex;gap:8px;margin-top:10px;align-items:center}
+#gradeWrap .glink input{flex:1;direction:ltr;font-size:11px;padding:8px 9px;background:#f6faff}
+#gradeWrap .glink .gcopy{background:#12633b;color:#fff;border:0;padding:9px 12px;border-radius:10px;font:inherit;font-size:12px}
+#gradeWrap .gcopy{flex:0 0 auto;padding:8px 12px;border:1px solid #cfdae8;border-radius:10px;background:#f6faff;font:inherit;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="pvbar">نسخة معاينة للشكل فقط — مش بتكتب في الشيت ومفيش أي طلب بيتبعت</div>
+<div id="gradeWrap"></div>
+<script>
+var TP_G5=['الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+var TP_G6=['السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+var TP_KG=['روضة أول','روضة تاني'];
+var TP_G14=['الأول','الثاني','الثالث','الرابع'];
+var TP_G15=['الأول','الثاني','الثالث','الرابع','الخامس'];
+var TP_PAGES=[
+ {id:'yaser',n:'ياسر',d:'اللغة الإنجليزية',s:'السيف',stages:TP_G5,subsBy:{
+  'الخامس':['اللغة الإنجليزية'],
+  'السادس':['اللغة الإنجليزية'],
+  'السابع':['اللغة الإنجليزية'],
+  'الثامن':['اللغة الإنجليزية'],
+  'التاسع':['اللغة الإنجليزية'],
+  'العاشر':['اللغة الإنجليزية'],
+  'الحادي عشر':['اللغة الإنجليزية'],
+  'الثاني عشر':['اللغة الإنجليزية']
+}},
+ {id:'shaker',n:'شاكر',d:'الرياضيات',s:'السيف',stages:TP_G5,subsBy:{
+  'الخامس':['الرياضيات'],
+  'السادس':['الرياضيات'],
+  'السابع':['الرياضيات'],
+  'الثامن':['الرياضيات'],
+  'التاسع':['الرياضيات'],
+  'العاشر':['الرياضيات — جزء أول','الرياضيات — جزء ثاني'],
+  'الحادي عشر':['الرياضيات — جزء أول','الرياضيات — جزء ثاني'],
+  'الثاني عشر':['الرياضيات — جزء أول','الرياضيات — جزء ثاني']
+}},
+ {id:'hamid',n:'عبد الحميد المنصوري',d:'التربية الإسلامية',s:'السيف',stages:TP_G5,subsBy:{
+  'الخامس':['التربية الإسلامية'],
+  'السادس':['التربية الإسلامية'],
+  'السابع':['التربية الإسلامية'],
+  'الثامن':['التربية الإسلامية'],
+  'التاسع':['التربية الإسلامية'],
+  'العاشر':['التربية الإسلامية'],
+  'الحادي عشر':['التربية الإسلامية'],
+  'الثاني عشر':['التربية الإسلامية']
+}},
+ {id:'hesham',n:'هشام',d:'العلوم',s:'السيف',stages:TP_G5,subsBy:{
+  'الخامس':['العلوم'],
+  'السادس':['العلوم'],
+  'السابع':['العلوم'],
+  'الثامن':['العلوم'],
+  'التاسع':['العلوم'],
+  'العاشر':['الفيزياء','احياء','كيمياء'],
+  'الحادي عشر':['احياء','جيولوجيا','كيمياء','الفيزياء'],
+  'الثاني عشر':['كيمياء','احياء','الفيزياء']}},
+ {id:'ashraf',n:'أشرف',d:'اللغة العربية',s:'السيف',stages:TP_G5,subsBy:{
+  'الخامس':['اللغة العربية'],
+  'السادس':['اللغة العربية'],
+  'السابع':['اللغة العربية'],
+  'الثامن':['اللغة العربية'],
+  'التاسع':['اللغة العربية'],
+  'العاشر':['اللغة العربية'],
+  'الحادي عشر':['اللغة العربية'],
+  'الثاني عشر':['اللغة العربية']
+}},
+ {id:'insan',n:'إنسان',d:'الاجتماعيات',s:'السيف',stages:['الخامس','السادس','السابع','الثامن','التاسع','العاشر','الثاني عشر'],subsBy:{
+  'الخامس':['اجتماعيات'],
+  'السادس':['اجتماعيات'],
+  'السابع':['اجتماعيات'],
+  'الثامن':['اجتماعيات'],
+  'التاسع':['اجتماعيات'],
+  'العاشر':['اجتماعيات'],
+  'الثاني عشر':['دستور']}},
+ {id:'hala',f:1,n:'هالة',d:'كل المواد',s:'السفر',stages:TP_G15,subsBy:{
+  'الأول':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الثاني':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الثالث':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الرابع':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الخامس':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات']}},
+ {id:'rehab',f:1,n:'رحاب',d:'كل المواد',s:'السفر',stages:TP_G14,subsBy:{
+  'الأول':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الثاني':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الثالث':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات'],
+  'الرابع':['اللغة العربية','اللغة الإنجليزية','الرياضيات','التربية الإسلامية','العلوم','الاجتماعيات']}},
+ {id:'ahlam',f:1,n:'أحلام',d:'الروضة',s:'السفر',stages:TP_KG,subs:['عربي','إنجليزي']},
+ {id:'faten',f:1,n:'فاتن',d:'كل المواد',s:'السفر',stages:TP_G6,subsBy:{
+  'السادس':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
+  'السابع':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
+  'الثامن':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
+  'التاسع':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','العلوم'],
+  'العاشر':['اجتماعيات','اللغة العربية','التربية الاسلامية','اللغة الانجليزية','الرياضيات','الفيزياء','احياء','كيمياء'],
+  'الحادي عشر':['الجغرافيا','التاريخ','علم نفس','اللغة العربية','التربية الاسلامية','فرنسي','اللغة الانجليزية','الرياضيات','احصاء','الفيزياء','احياء','كيمياء','جيولوجيا'],
+  'الثاني عشر':['الجغرافيا','التاريخ','دستور','الفلسفة','اللغة العربية','التربية الاسلامية','فرنسي','اللغة الانجليزية','الرياضيات','احصاء','الفيزياء','احياء','كيمياء']
+ }}
+];
+
+var DEMO_ROWS=[
+ {t:'شاكر',stage:'الخامس',subject:'الرياضيات',copies:200,pages:21,memo:'مذكرة الخامس'},
+ {t:'شاكر',stage:'السادس',subject:'الرياضيات',copies:200,pages:21,memo:'مذكرة السادس'},
+ {t:'شاكر',stage:'السابع',subject:'الرياضيات',copies:120,pages:26,memo:'مذكرة السابع'},
+ {t:'شاكر',stage:'السابع',subject:'الرياضيات',copies:60,pages:18,memo:'مذكرة المراجعة'},
+ {t:'شاكر',stage:'السابع',subject:'الرياضيات',copies:40,pages:9,memo:'واجب الأسبوع'},
+ {t:'شاكر',stage:'الثامن',subject:'الرياضيات',copies:200,pages:22,memo:'مذكرة الثامن'},
+ {t:'شاكر',stage:'التاسع',subject:'الرياضيات',copies:200,pages:19,memo:'مذكرة التاسع'},
+ {t:'شاكر',stage:'العاشر',subject:'الرياضيات — جزء أول',copies:90,pages:22,memo:'مذكرة العاشر — جزء أول'},
+ {t:'شاكر',stage:'العاشر',subject:'الرياضيات — جزء ثاني',copies:80,pages:20,memo:'مذكرة العاشر — جزء ثاني'},
+ {t:'شاكر',stage:'الحادي عشر',subject:'الرياضيات — جزء أول',copies:70,pages:20,memo:'مذكرة الحادي عشر — جزء أول'},
+ {t:'شاكر',stage:'الحادي عشر',subject:'الرياضيات — جزء ثاني',copies:65,pages:16,memo:'مذكرة الحادي عشر — جزء ثاني'},
+ {t:'شاكر',stage:'الثاني عشر',subject:'الرياضيات — جزء أول',copies:55,pages:17,memo:'مذكرة الثاني عشر — جزء أول'},
+ {t:'شاكر',stage:'الثاني عشر',subject:'الرياضيات — جزء ثاني',copies:50,pages:13,memo:'مذكرة الثاني عشر — جزء ثاني'}
+];
+(function(){
+  'use strict';
+  var q=new URLSearchParams(location.search);
+  var BASE=location.origin+location.pathname;
+  var STAGES=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+  var pages=window.TP_PAGES||[];
+  var mode=q.get('links')?'links':(q.get('t')?(q.get('g')?'grade':'head'):'links');
+  var wrap=document.getElementById('gradeWrap');
+  var link=function(t,g,s){return BASE+'?t='+encodeURIComponent(t)+(g?'&g='+g:'')+(s?'&s='+s:'')};
+  var subsOf=function(p,stage){return (p.subsBy&&p.subsBy[stage])||p.subs||[]};
+  var gradesOf=function(p){return (p.stages||[]).map(function(st){return STAGES.indexOf(st)}).filter(function(n){return n>0})};
+  function rowsFor(p){
+    var out=[];
+    gradesOf(p).forEach(function(g){
+      var st=STAGES[g], subs=subsOf(p,st);
+      if(!subs.length) return;
+      if(subs.length===1) out.push({stage:st,g:g,label:subs[0],s:0});
+      else subs.forEach(function(sb,i){out.push({stage:st,g:g,label:sb,s:i+1})});
+    });
+    return out;
+  }
+  function linkList(p){
+    var rows=rowsFor(p), h='';
+    rows.forEach(function(r){
+      var url=link(p.id,r.g,r.s);
+      h+='<div class="glink"><input readonly value="'+url+'"><button class="gcopy" data-copy="'+url+'">نسخ اللينك</button></div>';
+    });
+    return h||'<div class="gempty">مفيش صفوف متسجّلة للمدرس ده.</div>';
+  }
+  wrap.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-copy]'); if(!b) return;
+    try{navigator.clipboard.writeText(b.getAttribute('data-copy')); b.textContent='اتنسخ ✓'; setTimeout(function(){b.textContent='نسخ اللينك'},1500)}catch(e){}
+  });
+  function hero(p,chips,line){
+    return '<div class="ghero"><div class="gbrand">شركة المحترف لتصوير المستندات</div>'+
+      '<div class="gschool">'+p.s+'</div>'+
+      '<div class="gchips">'+chips.map(function(c){return '<span class="gchip">'+c+'</span>'}).join('')+'</div>'+
+      '<div class="gteacher">'+line+'</div></div>';
+  }
+  if(mode==='head'){
+    var ph=pages.filter(function(x){return x.id===q.get('t')})[0];
+    if(!ph){wrap.innerHTML='<div class="gcard"><h2>مدرس غير معروف</h2></div>';return}
+    var rows=DEMO_ROWS.filter(function(r){return r.t===ph.n});
+    var rowsEl=rowsFor(ph), cards='', totM=0, totC=0, grades=0, seen={};
+    rowsEl.forEach(function(r){
+      var mine=rows.filter(function(x){return x.stage===r.stage&&(r.s?((x.subject||'')===r.label):true)});
+      var agg={}, c=0;
+      mine.forEach(function(x){var k=x.memo||x.subject;agg[k]=agg[k]||{n:0,pages:x.pages};agg[k].n+=x.copies;c+=x.copies;if(x.pages)agg[k].pages=x.pages});
+      var names=Object.keys(agg); totM+=names.length; totC+=c;
+      if(!seen[r.g]){seen[r.g]=1;grades++;}
+      var url=link(ph.id,r.g,r.s);
+      cards+='<div class="gcard ggrade"><div class="growtop"><b>الصف '+r.stage+(r.s?' — '+r.label.replace('الرياضيات — ',''):'')+'</b>'+
+        '<span class="gcounts">'+names.length+' مذكرة · '+c+' نسخة</span></div>'+
+        (names.length?'<ul class="gmemos">'+names.map(function(k){return '<li><span class="mname">'+k+'</span><span class="mnum">'+agg[k].n+' نسخة</span>'+(agg[k].pages?'<span class="mpages">'+agg[k].pages+' ورقة</span>':'')+'</li>'}).join('')+'</ul>':'<div class="gempty">مفيش مذكرات لسه.</div>')+
+        '<div class="glink"><input readonly value="'+url+'"><button class="gcopy" data-copy="'+url+'">نسخ اللينك</button></div></div>';
+    });
+    wrap.innerHTML=hero(ph,[ph.d,'رئيس القسم: '+ph.n],ph.n+' — '+ph.d)+
+      '<div class="gcard"><h2>إجمالي القسم</h2><div class="gsum"><span><b>'+grades+'</b> صفوف</span><span><b>'+totM+'</b> مذكرة</span><span><b>'+totC+'</b> نسخة</span></div></div>'+
+      cards;
+    return;
+  }
+  if(mode==='links'){
+    var h=hero({s:'شركة المحترف',d:''},['لينكات الصفوف'],'للمحل: لينك رئيس القسم، وهو يوزّع لينكات الصفوف');
+    var bySchool={};
+    pages.forEach(function(p){ if(!gradesOf(p).length) return; (bySchool[p.s]=bySchool[p.s]||[]).push(p) });
+    Object.keys(bySchool).forEach(function(sc){
+      h+='<div class="gcard"><h2>'+sc+'</h2>';
+      bySchool[sc].forEach(function(p){
+        h+='<div class="gnote" style="margin-bottom:6px"><b>'+p.n+'</b> — '+p.d+' · لينك رئيس القسم: <a href="'+link(p.id)+'">'+link(p.id)+'</a></div>';
+      });
+      h+='</div>';
+    });
+    wrap.innerHTML=h;
+    return;
+  }
+  var p=pages.filter(function(x){return x.id===q.get('t')})[0];
+  var g=Number(q.get('g')), stage=STAGES[g], sIdx=Number(q.get('s'))||0;
+  if(!p||!stage){wrap.innerHTML='<div class="gcard"><h2>اللينك مش مظبوط</h2></div>';return}
+  var subs=subsOf(p,stage);
+  if(!subs.length){wrap.innerHTML='<div class="gcard"><h2>مفيش مواد للصف ده</h2></div>';return}
+  var fixed=sIdx>0?subs[sIdx-1]:(subs.length===1?subs[0]:'');
+  var mine=DEMO_ROWS.filter(function(r){return r.t===p.n&&r.stage===stage&&(fixed?r.subject===fixed:true)});
+  var agg={};
+  mine.forEach(function(x){var k=x.memo||x.subject;agg[k]=agg[k]||{n:0,pages:x.pages};agg[k].n+=x.copies;if(x.pages)agg[k].pages=x.pages});
+  var names=Object.keys(agg);
+  wrap.innerHTML=hero(p,[p.d,'الصف '+stage],'المدرس: '+p.n+' — '+p.d)+
+    '<div class="gcard"><h2>مذكرات الصف '+stage+'</h2>'+
+    (names.length?'<ul class="gmemos">'+names.map(function(k){return '<li><span class="mname">'+k+'</span><span class="mnum">'+agg[k].n+' نسخة</span>'+(agg[k].pages?'<span class="mpages">'+agg[k].pages+' ورقة</span>':'')+'</li>'}).join('')+'</ul>':'<div class="gempty">لسه مفيش مذكرات مسجّلة للصف ده.</div>')+
+    '</div>'+
+    '<div class="gcard"><h2>طلب جديد</h2>'+
+    (fixed?'<div class="gchip" style="background:#eef4fb;border-color:#dbe6f3;color:#27476f;display:inline-block">'+fixed+'</div>'
+      :'<label for="gSub">المادة</label><select id="gSub">'+subs.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select>')+
+    '<label for="gMemo">اسم المذكرة</label><input id="gMemo" placeholder="اكتب اسم المذكرة">'+
+    '<div class="row2"><div><label for="gPages">عدد الأوراق لكل نسخة</label><input id="gPages" inputmode="numeric" placeholder="21"></div>'+
+    '<div><label for="gCopies">عدد النسخ</label><input id="gCopies" inputmode="numeric" placeholder="120"></div></div>'+
+    '<label for="gNote">ملاحظات (اختياري)</label><input id="gNote" placeholder="أي تفاصيل للمحل">'+
+    '<button class="gbtn" id="gSend">إرسال الطلب</button>'+
+    '<div class="gnote">دي نسخة معاينة: الزرار مش بيبعت حاجة. في النسخة النهائية الطلب بيروح للمحل ويظهر في قايمة الطلبات.</div>'+
+    '<div id="gMsg"></div></div>';
+  document.getElementById('gSend').onclick=function(){
+    var m=document.getElementById('gMsg'); m.className='gmsg ok';
+    m.textContent='معاينة: الطلب مش بيتبعت في النسخة دي.';
+  };
+})();
+</script>
+</body>
+</html>
