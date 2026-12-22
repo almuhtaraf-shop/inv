@@ -329,7 +329,7 @@ var TP_PAGES=[
     if(!dp||!dd){wrap.innerHTML='<div class="gcard"><h2>اللينك مش مظبوط</h2></div>';return}
     var dst=deptStagesOf(dp,dk);
     if(!dst.length){wrap.innerHTML='<div class="gcard"><h2>مفيش مواد للقسم ده</h2><div class="gempty">اتصل بالمحل.</div></div>';return}
-    wrap.innerHTML=hero(dp,[dd.label,dp.d],'المدرس: '+dname(dp)+' — '+dp.d)+
+    wrap.innerHTML=hero(dp,[dd.label],'المدرس: '+dname(dp)+' — '+dd.label)+
       formHtml(dp,dst[0],'',false,dk)+
       '<div class="gcard"><h2>مذكرات '+esc(dd.label)+'</h2><div class="gempty" id="deptLoad">بيتم قراءة بيانات المحل…</div></div>';
     loadLive(dp.n).then(function(){
