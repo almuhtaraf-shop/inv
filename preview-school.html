@@ -165,8 +165,8 @@ var TP_PAGES=[
 <script>
 (function(){
   'use strict';
-  var EXEC='https://script.google.com/macros/s/AKfycbz-ald_NI38sHj3ORQYHemnFvVQf5Y9WXwmniENqPvoPM8HB_KWu6X3d0qYlclCY4_aUg/exec';
-  var KEY='YaKwupuZvjJH3dERfDEbKVmVkgUajNE7QjQgtKpp';
+  var EXEC='https://script.google.com/macros/s/AKfycbxgS80EhfGjyOkeMxez_aoGiHY8t665CfRGm4Q4jgmKdF6RRZ97jwLYjWE4PUQx8AYj6Q/exec';
+  var KEY='N7BhgZs1Rr1qlKFh6dyHKFfJJK7qoK4B';
   var q=new URLSearchParams(location.search);
   var BASE=location.origin+location.pathname;
   var STAGES=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','روضة أول','روضة تاني'];
@@ -191,24 +191,19 @@ var TP_PAGES=[
   }
   function post(body){
     var b={}; for(var k in body) b[k]=body[k];
-    b.d=KEY; b.s=KEY;
+    b.k=KEY;
     return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})
       .then(function(r){return r.text()})
       .then(function(t){ try{ return JSON.parse(t) }catch(e){ throw Error('رد غير مفهوم من السيرفر.') } });
   }
-  function loadLive(){
-    return post({a:'read'}).then(function(d){
+  function loadLive(name){
+    return post({a:'read',t:String(name||'')}).then(function(d){
       if(!d||d.ok!==true) throw Error(errText(d&&d.err));
-      var t=(((d.data||{}).orders||{}).table)||{};
-      var cols=(t.cols||[]).map(function(c){return norm(c.label)});
-      var ix=function(n){return cols.indexOf(norm(n))};
-      var iT=ix('اسم المدرس'),iS=ix('المدرسة'),iG=ix('المرحلة'),iSub=ix('المادة'),iC=ix('عدد النسخ'),iP=ix('عدد الأوراق'),iM=ix('المذكرة'),iTs=ix('Timestamp');
       var out=[];
-      (t.rows||[]).forEach(function(r){
-        var c=r.c||[], g=function(i){return i>=0?cell(c[i]):''};
-        var copies=num(g(iC));
-        if(!g(iT)||!copies) return;
-        out.push({t:g(iT),school:g(iS),stage:g(iG),subject:g(iSub),copies:copies,pages:num(g(iP)),memo:g(iM),when:g(iTs)});
+      (((d.data||{}).rows)||[]).forEach(function(r){
+        var copies=num(r.copies);
+        if(!copies) return;
+        out.push({t:String(name||''),school:String(r.school||''),stage:String(r.stage||''),subject:String(r.subject||''),copies:copies,pages:num(r.pages),memo:String(r.memo||''),when:String(r.when||'')});
       });
       LIVE=out; LIVEERR='';
       return out;
@@ -274,7 +269,7 @@ var TP_PAGES=[
     var ph=pages.filter(function(x){return x.id===q.get('t')})[0];
     if(!ph){wrap.innerHTML='<div class="gcard"><h2>مدرس غير معروف</h2></div>';return}
     wrap.innerHTML=hero(ph,[ph.d,'رئيس القسم'],dname(ph)+' — '+ph.d)+'<div class="gcard"><h2>إجمالي القسم</h2><div class="gempty" id="loadA">بيتم قراءة بيانات المحل…</div></div><div id="headBody"></div>';
-    loadLive().then(function(){
+    loadLive(ph.n).then(function(){
       var rows=mineOf(ph), el=document.getElementById('loadA'); if(!el) return;
       var grades=0, memos=0, copies=0, seenG={};
       rows.forEach(function(r){ copies+=r.copies; if(!seenG[norm(r.stage)]){seenG[norm(r.stage)]=1;grades++} });
@@ -305,7 +300,7 @@ var TP_PAGES=[
     wrap.innerHTML=hero(p,[p.d,stageLabel(stage)],'المدرس: '+dname(p)+' — '+p.d)+
       '<div class="gcard"><h2>مذكرات '+esc(stageLabel(stage))+'</h2><div class="gempty" id="memoLoad">بيتم قراءة بيانات المحل…</div></div>'+
       formHtml(p,stage,fixed)+'<div class="gnote" style="text-align:center">لينكك الكامل: <a href="'+link(p.id)+'">اضغط هنا</a></div>';
-    loadLive().then(function(){
+    loadLive(p.n).then(function(){
       var el=document.getElementById('memoLoad'); if(!el) return;
       var rows=mineOf(p).filter(function(r){return norm(r.stage)===norm(stage)&&(!fixed||!r.subject||norm(r.subject)===norm(fixed))});
       el.outerHTML=memoList(aggByMemo(rows),'لسه مفيش مذكرات مسجّلة للصف ده.')+(LIVEERR?'<div class="gnote" style="color:#9a3412">'+esc(LIVEERR)+'</div>':'');
@@ -320,7 +315,7 @@ var TP_PAGES=[
   wrap.innerHTML=hero(tp,[tp.d,'كل صفوفي'],'المدرس: '+dname(tp)+' — '+tp.d)+
     formHtml(tp,STAGES[gradesOf(tp)[0]],'')+
     '<div class="gcard"><h2>موادي وصفوفي</h2><div class="gempty" id="myLoad">بيتم قراءة بيانات المحل…</div></div>';
-  loadLive().then(function(){
+  loadLive(tp.n).then(function(){
     var el=document.getElementById('myLoad'); if(!el) return;
     el.outerHTML=(teacherBody(tp)||'<div class="gempty">لسه مفيش صفوف متسجّلة.</div>')+(LIVEERR?'<div class="gnote" style="color:#9a3412">'+esc(LIVEERR)+'</div>':'');
   });
@@ -396,9 +391,9 @@ var TP_PAGES=[
       if(!subject){ msg.className='gmsg'; msg.style.background='#fff7ed'; msg.style.color='#9a3412'; msg.textContent='اختار المادة.'; return }
       btn.disabled=true; btn.textContent='بيتبعت…';
       msg.className='gmsg'; msg.style.background=''; msg.style.color=''; msg.textContent='';
-      var item={stage:stage,subject:subject,copies:copies,pages:pg,note:note,binding:0};
+      var item={stage:stage,subject:subject,copies:copies,pages:pg,note:note,school:p.s,binding:0};
       if(memo) item.memo=memo;
-      post({a:'order',for:p.n,items:[item]}).then(function(d){
+      post({a:'order',t:p.n,items:[item]}).then(function(d){
         if(!d||d.ok!==true) throw Error(errText(d&&d.err));
         msg.innerHTML='<div class="gmsg ok" style="font-weight:800;font-size:15px">تم إرسال الطلب ✓</div>'+
           '<ul class="gmemos" style="margin-top:8px">'+
@@ -411,7 +406,7 @@ var TP_PAGES=[
           '<button class="gbtn" id="gAgain" style="margin-top:10px">إرسال طلب تاني</button>';
         document.getElementById('gAgain').onclick=function(){ location.reload() };
         btn.disabled=true; btn.textContent='اتبعت ✓';
-        loadLive();
+        loadLive(p.n);
       }).catch(function(e){
         btn.disabled=false; btn.textContent='إرسال الطلب';
         var b=document.getElementById('gMsg');
