@@ -25,6 +25,18 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
 #gradeWrap .gmemos .mname{flex:1;font-weight:700;color:#16324f}
 #gradeWrap .gmemos .mnum{font-weight:800;color:#12633b;white-space:nowrap}
 #gradeWrap .gmemos .mpages{color:#6b7f95;font-size:12px;white-space:nowrap}
+#gradeWrap .dtab{width:100%;border-collapse:collapse;font-size:13px}
+#gradeWrap .dtab th{background:#eef3fa;color:#3b4d66;font-size:12px;font-weight:700;padding:7px 4px;text-align:center}
+#gradeWrap .dtab th:first-child{text-align:start;padding-inline-start:10px}
+#gradeWrap .dtab td{border-top:1px solid #e6edf5;padding:7px 4px;text-align:center;vertical-align:middle}
+#gradeWrap .dtab td.dsub{text-align:start;padding-inline-start:10px;font-weight:700;color:#16233a;font-size:13px}
+#gradeWrap .dtab td.dnum{color:#42566f;font-variant-numeric:tabular-nums}
+#gradeWrap .dtab td.dnum b{color:#0f3d63}
+#gradeWrap .dtab td.din input{width:64px;padding:7px 6px;font:inherit;font-size:14px;text-align:center;border:1px solid #c7d4e4;border-radius:8px}
+#gradeWrap .dcard h2{font-size:15px}
+#gradeWrap .dhead{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:10px 12px;border-bottom:1px solid #e6edf5;background:#f7fafd}
+#gradeWrap .dhead b{color:#0f3d63;font-size:14px}
+#gradeWrap .dhead span{color:#5b6b80;font-size:12px}
 #gradeWrap .gempty{color:#6b7f95;font-size:13px}
 #gradeWrap label{display:block;margin:12px 0 5px;font-size:13px;font-weight:700;color:#27476f}
 #gradeWrap input,#gradeWrap select{width:100%;padding:11px 12px;border:1px solid #cfdae8;border-radius:11px;font:inherit;background:#fbfdff}
@@ -172,7 +184,7 @@ var TP_PAGES=[
   var STAGES=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','روضة أول','روضة تاني'];
   var pages=window.TP_PAGES||[];
   var wrap=document.getElementById('gradeWrap');
-  var LIVE=null, LIVEERR='';
+  var LIVE=null, LIVEERR='', TOTALS={};
   var mode=q.get('t')?(q.get('h')?'head':(q.get('g')?'grade':(q.get('d')?'dept':'teacher'))):'none';
   var link=function(t,g,s,h){return BASE+'?t='+encodeURIComponent(t)+(g?'&g='+g:'')+(s?'&s='+s:'')+(h?'&h=1':'')};
   var subsOf=function(p,stage){return (p.subsBy&&p.subsBy[stage])||p.subs||[]};
@@ -218,6 +230,8 @@ var TP_PAGES=[
         if(!copies) return;
         out.push({t:String(name||''),school:String(r.school||''),stage:String(r.stage||''),subject:String(r.subject||''),copies:copies,pages:num(r.pages),memo:String(r.memo||''),when:String(r.when||'')});
       });
+      TOTALS={};
+      (((d.data||{}).totals)||[]).forEach(function(t){ TOTALS[norm(t.stage)+'|'+norm(t.subject)]=t });
       LIVE=out; LIVEERR='';
       return out;
     }).catch(function(e){ LIVE=[]; LIVEERR=e&&e.message||'مش قادر أقرا بيانات المحل دلوقتي.'; return LIVE; });
@@ -322,28 +336,71 @@ var TP_PAGES=[
     return;
   }
 
-  /* ============ صفحة القسم (لينك لكل قسم) ============ */
+  /* ============ صفحة القسم: جدول صفوف ومواد ============ */
   if(mode==='dept'){
     var dp=pages.filter(function(x){return x.id===q.get('t')})[0];
     var dk=q.get('d'), dd=DEPTS[dk];
     if(!dp||!dd){wrap.innerHTML='<div class="gcard"><h2>اللينك مش مظبوط</h2></div>';return}
     var dst=deptStagesOf(dp,dk);
     if(!dst.length){wrap.innerHTML='<div class="gcard"><h2>مفيش مواد للقسم ده</h2><div class="gempty">اتصل بالمحل.</div></div>';return}
-    wrap.innerHTML=hero(dp,[dd.label],'المدرس: '+dname(dp)+' — '+dd.label)+
-      formHtml(dp,dst[0],'',false,dk)+
-      '<div class="gcard"><h2>مذكرات '+esc(dd.label)+'</h2><div class="gempty" id="deptLoad">بيتم قراءة بيانات المحل…</div></div>';
-    loadLive(dp.n).then(function(){
-      var el=document.getElementById('deptLoad'); if(!el) return;
-      var rows=(LIVE||[]).filter(function(r){
-        var mine=deptSubsOf(dp,r.stage,dk);
-        for(var i=0;i<mine.length;i++){ if(norm(mine[i])===norm(r.subject)) return true }
-        return false;
-      });
-      if(!rows.length){ el.outerHTML='<div class="gempty">لسه مفيش مذكرات مسجّلة للقسم ده.</div>'+(LIVEERR?'<div class="gnote" style="color:#9a3412">'+esc(LIVEERR)+'</div>':''); return }
-      var list=aggByMemo(rows), c=list.reduce(function(a,x){return a+x.copies},0);
-      el.outerHTML='<div class="gsum"><span><b>'+list.length+'</b> مذكرة</span><span><b>'+c+'</b> نسخة</span></div>'+memoList(list,'')+(LIVEERR?'<div class="gnote" style="color:#9a3412">'+esc(LIVEERR)+'</div>':'');
+    var grid='';
+    dst.forEach(function(st){
+      var subs=deptSubsOf(dp,st,dk);
+      var tr=subs.map(function(sb){
+        var k=esc(norm(st)+'|'+norm(sb));
+        return '<tr><td class="dsub">'+esc(sb)+'</td>'+
+          '<td class="dnum" data-k="'+k+'" data-f="printed">—</td>'+
+          '<td class="dnum" data-k="'+k+'" data-f="ordered">—</td>'+
+          '<td class="dnum" data-k="'+k+'" data-f="received">—</td>'+
+          '<td class="din"><input type="number" inputmode="numeric" min="0" step="1" data-st="'+esc(st)+'" data-sb="'+esc(sb)+'"></td></tr>';
+      }).join('');
+      grid+='<div class="gcard dcard"><div class="dhead"><b>'+esc(stageLabel(st))+'</b><span>'+subs.length+(subs.length===1?' مادة':' مواد')+'</span></div>'+
+        '<table class="dtab"><thead><tr><th>المادة</th><th>اتصوّر</th><th>مطلوب</th><th>استلم</th><th>طلب جديد</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
     });
-    bindForm(dp,dk);
+    wrap.innerHTML=hero(dp,[dd.label],'المدرس: '+dname(dp)+' — '+dd.label)+grid+
+      '<div class="gcard"><button class="gbtn" id="dSend">إرسال الطلبات</button>'+
+      '<div class="gnote">اكتب العدد جنب أي مادة، وسيب الباقي فاضي. الطلب بيروح للمحل على طول.</div><div id="dMsg"></div></div>';
+    function fillTotals(){
+      var onePerStage={};
+      dst.forEach(function(st){ onePerStage[norm(st)]=(deptSubsOf(dp,st,dk).length===1) });
+      Array.prototype.forEach.call(wrap.querySelectorAll('td.dnum'),function(td){
+        var k=td.getAttribute('data-k'), f=td.getAttribute('data-f'), t=TOTALS[k];
+        var i=k.indexOf('|'), stk=k.slice(0,i), v=t?num(t[f]):0;
+        if(!t){ if(onePerStage[stk]&&TOTALS[stk+'|']) v=num(TOTALS[stk+'|'][f]) }
+        else if(f==='ordered'&&onePerStage[stk]&&TOTALS[stk+'|']) v+=num(TOTALS[stk+'|'].ordered);
+        td.innerHTML=v?'<b>'+v+'</b>':'0';
+      });
+    }
+    loadLive(dp.n).then(function(){
+      fillTotals();
+      if(LIVEERR){ var m0=document.getElementById('dMsg'); if(m0){ m0.className='gnote'; m0.style.color='#9a3412'; m0.textContent=LIVEERR } }
+    });
+    var dBtn=document.getElementById('dSend');
+    dBtn.onclick=function(){
+      var items=[];
+      Array.prototype.forEach.call(wrap.querySelectorAll('input[data-st]'),function(inp){
+        var c=num(inp.value);
+        if(!(c>0)) return;
+        items.push({stage:inp.getAttribute('data-st'),subject:inp.getAttribute('data-sb'),copies:c,pages:0,note:'',school:dp.s,memo:dd.label,binding:0});
+      });
+      var msg=document.getElementById('dMsg');
+      if(!items.length){ msg.className='gnote'; msg.style.color='#9a3412'; msg.textContent='اكتب عدد في سطر واحد على الأقل.'; return }
+      dBtn.disabled=true; dBtn.textContent='بيتبعت…';
+      msg.className='gnote'; msg.style.color=''; msg.style.fontWeight=''; msg.textContent='';
+      post({a:'order',t:dp.n,items:items}).then(function(d){
+        if(!d||d.ok!==true) throw Error(errText(d&&d.err));
+        var added=(d.data&&d.data.added)||items.length;
+        msg.className='gnote'; msg.style.color='#166534'; msg.style.fontWeight='800';
+        msg.textContent='تم إرسال '+added+(added===1?' طلب ✓':' طلبات ✓');
+        Array.prototype.forEach.call(wrap.querySelectorAll('input[data-st]'),function(inp){ inp.value='' });
+        dBtn.disabled=false; dBtn.textContent='إرسال الطلبات';
+        loadLive(dp.n).then(fillTotals);
+      }).catch(function(e){
+        dBtn.disabled=false; dBtn.textContent='إرسال الطلبات';
+        msg.className='gnote'; msg.style.color='#9a3412';
+        msg.textContent='ما اتبعتش: '+(e&&e.message||'خطأ في الاتصال')+' — جرّب تاني أو اتصل بالمحل.';
+      });
+    };
     return;
   }
 
