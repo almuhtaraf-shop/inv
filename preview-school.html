@@ -173,14 +173,26 @@ var TP_PAGES=[
   var pages=window.TP_PAGES||[];
   var wrap=document.getElementById('gradeWrap');
   var LIVE=null, LIVEERR='';
-  var mode=q.get('t')?(q.get('h')?'head':(q.get('g')?'grade':'teacher')):'none';
+  var mode=q.get('t')?(q.get('h')?'head':(q.get('g')?'grade':(q.get('d')?'dept':'teacher'))):'none';
   var link=function(t,g,s,h){return BASE+'?t='+encodeURIComponent(t)+(g?'&g='+g:'')+(s?'&s='+s:'')+(h?'&h=1':'')};
   var subsOf=function(p,stage){return (p.subsBy&&p.subsBy[stage])||p.subs||[]};
+  var DEPTS={
+    science:{label:'قسم العلوم',m:['العلوم','الفيزياء','الكيمياء','الأحياء','الجيولوجيا']},
+    social:{label:'قسم الاجتماعيات',m:['الاجتماعيات','التاريخ','الجغرافيا','علم النفس','الفلسفة','الدستور']},
+    math:{label:'قسم الرياضيات',m:['الرياضيات','الإحصاء']},
+    arabic:{label:'قسم اللغة العربية',m:['اللغة العربية','عربي']},
+    english:{label:'قسم اللغة الإنجليزية',m:['اللغة الإنجليزية','الانجليزية','انجليزي','إنجليزي']},
+    french:{label:'قسم اللغة الفرنسية',m:['اللغة الفرنسية','الفرنسية','فرنسي']},
+    islamic:{label:'قسم التربية الإسلامية',m:['التربية الإسلامية','التربية الاسلامية']}
+  };
   var gradesOf=function(p){return (p.stages||[]).map(function(st){return STAGES.indexOf(st)}).filter(function(n){return n>0})};
   var stageLabel=function(st){return /^روضة/.test(String(st))?String(st):('الصف '+st)};
   var dname=function(p){var n=(p&&p.n)||p||'';var w=String(n).trim().split(/\s+/).filter(Boolean); return 'أ.'+(w.length>2?w.slice(0,2).join(' '):w.join(' '))};
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function norm(s){return String(s||'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim()}
+  function nkey(s){ var t=norm(String(s==null?'':s).split('—')[0]); return t.replace(/^ال/,'') }
+  function deptSubsOf(p,stage,slug){ var d=DEPTS[slug]; if(!d) return []; return subsOf(p,stage).filter(function(x){ var k=nkey(x); return d.m.some(function(mm){return nkey(mm)===k}) }) }
+  function deptStagesOf(p,slug){ return gradesOf(p).map(function(g){return STAGES[g]}).filter(function(st){return deptSubsOf(p,st,slug).length>0}) }
   function cell(c){ if(!c) return ''; var v=(c.f!==undefined&&c.f!==null&&c.f!=='')?c.f:c.v; return v==null?'':String(v).trim() }
   function num(s){ var n=Number(String(s==null?'':s).replace(/[^\d.]/g,'')); return isFinite(n)?n:0 }
   function errText(e){
@@ -310,6 +322,31 @@ var TP_PAGES=[
     return;
   }
 
+  /* ============ صفحة القسم (لينك لكل قسم) ============ */
+  if(mode==='dept'){
+    var dp=pages.filter(function(x){return x.id===q.get('t')})[0];
+    var dk=q.get('d'), dd=DEPTS[dk];
+    if(!dp||!dd){wrap.innerHTML='<div class="gcard"><h2>اللينك مش مظبوط</h2></div>';return}
+    var dst=deptStagesOf(dp,dk);
+    if(!dst.length){wrap.innerHTML='<div class="gcard"><h2>مفيش مواد للقسم ده</h2><div class="gempty">اتصل بالمحل.</div></div>';return}
+    wrap.innerHTML=hero(dp,[dd.label,dp.d],'المدرس: '+dname(dp)+' — '+dp.d)+
+      formHtml(dp,dst[0],'',false,dk)+
+      '<div class="gcard"><h2>مذكرات '+esc(dd.label)+'</h2><div class="gempty" id="deptLoad">بيتم قراءة بيانات المحل…</div></div>';
+    loadLive(dp.n).then(function(){
+      var el=document.getElementById('deptLoad'); if(!el) return;
+      var rows=(LIVE||[]).filter(function(r){
+        var mine=deptSubsOf(dp,r.stage,dk);
+        for(var i=0;i<mine.length;i++){ if(norm(mine[i])===norm(r.subject)) return true }
+        return false;
+      });
+      if(!rows.length){ el.outerHTML='<div class="gempty">لسه مفيش مذكرات مسجّلة للقسم ده.</div>'+(LIVEERR?'<div class="gnote" style="color:#9a3412">'+esc(LIVEERR)+'</div>':''); return }
+      var list=aggByMemo(rows), c=list.reduce(function(a,x){return a+x.copies},0);
+      el.outerHTML='<div class="gsum"><span><b>'+list.length+'</b> مذكرة</span><span><b>'+c+'</b> نسخة</span></div>'+memoList(list,'')+(LIVEERR?'<div class="gnote" style="color:#9a3412">'+esc(LIVEERR)+'</div>':'');
+    });
+    bindForm(dp,dk);
+    return;
+  }
+
   /* ============ صفحة المدرس: كل مواده وكل صفوفه ============ */
   var tp=pages.filter(function(x){return x.id===q.get('t')})[0];
   if(!tp){wrap.innerHTML='<div class="gcard"><h2>مدرس غير معروف</h2></div>';return}
@@ -356,12 +393,12 @@ var TP_PAGES=[
     return html;
   }
 
-  function formHtml(p,firstStage,fixedSubject,lockStage){
-    var list=lockStage?[firstStage]:gradesOf(p).map(function(g){return STAGES[g]});
+  function formHtml(p,firstStage,fixedSubject,lockStage,deptSlug){
+    var list=deptSlug?deptStagesOf(p,deptSlug):(lockStage?[firstStage]:gradesOf(p).map(function(g){return STAGES[g]}));
     var gs=list.map(function(st){
       return '<option value="'+esc(st)+'"'+(st===firstStage?' selected':'')+'>'+esc(stageLabel(st))+'</option>';
     }).join('');
-    var subs=subsOf(p,firstStage);
+    var subs=deptSlug?deptSubsOf(p,firstStage,deptSlug):subsOf(p,firstStage);
     if(fixedSubject&&subs.indexOf(fixedSubject)<0) subs=[fixedSubject].concat(subs);
     var ss=subs.map(function(x){return '<option'+(x===fixedSubject?' selected':'')+'>'+esc(x)+'</option>'}).join('');
     var lockG=(list.length<2)?' disabled':'';
@@ -374,17 +411,17 @@ var TP_PAGES=[
       '<div class="gnote">الطلب بيروح للمحل على طول ويظهر في قايمة الطلبات.</div>'+
       '<div id="gMsg"></div></div>';
   }
-  function bindForm(p){
+  function bindForm(p,deptSlug){
     var stSel=document.getElementById('gStage'), subSel=document.getElementById('gSub'), btn=document.getElementById('gSend');
     if(!stSel||!btn) return;
     stSel.onchange=function(){
-      var subs=subsOf(p,stSel.value);
+      var subs=deptSlug?deptSubsOf(p,stSel.value,deptSlug):subsOf(p,stSel.value);
       subSel.innerHTML=subs.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
     };
     btn.onclick=function(){
       var msg=document.getElementById('gMsg');
       var stage=stSel.value, subject=subSel.value;
-      var memo='';   /* خانة اسم المذكرة اتشالت */
+      var memo=deptSlug?DEPTS[deptSlug].label:'';   /* في صفحة القسم: اسم القسم في عمود المذكرة */
       var copies=num(document.getElementById('gCopies').value);
       var pgEl=document.getElementById('gPages');
       var pg=pgEl?num(pgEl.value):0;
