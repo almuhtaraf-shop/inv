@@ -369,9 +369,6 @@ var TP_PAGES=[
     return '<div class="gcard"><h2>طلب جديد</h2>'+
       '<div class="row2"><div><label for="gStage">الصف</label><select id="gStage"'+lockG+'>'+gs+'</select></div>'+
       '<div><label for="gSub">المادة</label><select id="gSub"'+lockS+'>'+ss+'</select></div></div>'+
-      '<label for="gMemo">اسم المذكرة</label><input id="gMemo" placeholder="اكتب اسم المذكرة">'+
-      '<label for="gCopies">عدد النسخ</label><input id="gCopies" inputmode="numeric" placeholder="120">'+
-      '<label for="gNote">ملاحظات (اختياري)</label><input id="gNote" placeholder="أي تفاصيل للمحل">'+
       '<button class="gbtn" id="gSend">إرسال الطلب</button>'+
       '<div class="gnote">الطلب بيروح للمحل على طول ويظهر في قايمة الطلبات.</div>'+
       '<div id="gMsg"></div></div>';
@@ -386,12 +383,11 @@ var TP_PAGES=[
     btn.onclick=function(){
       var msg=document.getElementById('gMsg');
       var stage=stSel.value, subject=subSel.value;
-      var memo=(document.getElementById('gMemo').value||'').trim();
-      var copies=num(document.getElementById('gCopies').value);
+      var memo='';   /* الخانة اتشالت — المذكرة بتتسجل من المحل */
+      var copies=0;   /* خانة عدد النسخ اتشالت — المحل بيحدد العدد */
       var pgEl=document.getElementById('gPages');
       var pg=pgEl?num(pgEl.value):0;
-      var note=(document.getElementById('gNote').value||'').trim();
-      if(!(copies>0)){ msg.className='gmsg'; msg.style.background='#fff7ed'; msg.style.color='#9a3412'; msg.textContent='اكتب عدد النسخ الأول.'; return }
+      var note='';   /* خانة الملاحظات اتشالت */
       if(!subject){ msg.className='gmsg'; msg.style.background='#fff7ed'; msg.style.color='#9a3412'; msg.textContent='اختار المادة.'; return }
       btn.disabled=true; btn.textContent='بيتبعت…';
       msg.className='gmsg'; msg.style.background=''; msg.style.color=''; msg.textContent='';
@@ -404,7 +400,6 @@ var TP_PAGES=[
           '<li><span class="mname">الصف</span><span class="mnum">'+esc(stage)+'</span></li>'+
           '<li><span class="mname">المادة</span><span class="mnum">'+esc(subject)+'</span></li>'+
           (memo?'<li><span class="mname">المذكرة</span><span class="mnum">'+esc(memo)+'</span></li>':'')+
-          '<li><span class="mname">عدد النسخ</span><span class="mnum">'+copies+'</span></li>'+
           (pg?'<li><span class="mname">عدد الأوراق</span><span class="mnum">'+pg+'</span></li>':'')+'</ul>'+
           '<div class="gnote">الطلب وصل للمحل وظهر في قايمة الطلبات.</div>'+
           '<button class="gbtn" id="gAgain" style="margin-top:10px">إرسال طلب تاني</button>';
