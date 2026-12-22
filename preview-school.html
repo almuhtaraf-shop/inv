@@ -186,7 +186,8 @@ var TP_PAGES=[
   function errText(e){
     var m={auth:'مفتاح البرنامج مش مقبول عند السيرفر.',not_allowed:'مش مسموح يكتب باسم المدرس ده.',
       bad_teacher:'اسم المدرس مش موجود في القائمة.',bad_qty:'عدد النسخ لازم يكون أكبر من صفر.',
-      no_items:'الطلب فاضي.',view_only:'الحساب ده للعرض بس.',update_required:'السيرفر محتاج تحديث.'};
+      no_items:'الطلب فاضي.',view_only:'الحساب ده للعرض بس.',update_required:'السيرفر محتاج تحديث.',
+      bad_stage:'الصف ده مش من صفوفك — الطلب اترفض.',bad_subject:'المادة دي مش من موادك في الصف ده — الطلب اترفض.',bad_teacher:'اسم المدرس مش متسجّل عند المحل.'};
     return m[e]||('خطأ من السيرفر: '+(e||'غير معروف'));
   }
   function post(body){
@@ -299,7 +300,7 @@ var TP_PAGES=[
     var fixed=sIdx>0?subs[sIdx-1]:(subs.length===1?subs[0]:'');
     wrap.innerHTML=hero(p,[p.d,stageLabel(stage)],'المدرس: '+dname(p)+' — '+p.d)+
       '<div class="gcard"><h2>مذكرات '+esc(stageLabel(stage))+'</h2><div class="gempty" id="memoLoad">بيتم قراءة بيانات المحل…</div></div>'+
-      formHtml(p,stage,fixed)+'<div class="gnote" style="text-align:center">لينكك الكامل: <a href="'+link(p.id)+'">اضغط هنا</a></div>';
+      formHtml(p,stage,fixed,true)+'<div class="gnote" style="text-align:center">لينكك الكامل: <a href="'+link(p.id)+'">اضغط هنا</a></div>';
     loadLive(p.n).then(function(){
       var el=document.getElementById('memoLoad'); if(!el) return;
       var rows=mineOf(p).filter(function(r){return norm(r.stage)===norm(stage)&&(!fixed||!r.subject||norm(r.subject)===norm(fixed))});
@@ -355,16 +356,19 @@ var TP_PAGES=[
     return html;
   }
 
-  function formHtml(p,firstStage,fixedSubject){
-    var gs=gradesOf(p).map(function(g){
-      var st=STAGES[g];
+  function formHtml(p,firstStage,fixedSubject,lockStage){
+    var list=lockStage?[firstStage]:gradesOf(p).map(function(g){return STAGES[g]});
+    var gs=list.map(function(st){
       return '<option value="'+esc(st)+'"'+(st===firstStage?' selected':'')+'>'+esc(stageLabel(st))+'</option>';
     }).join('');
     var subs=subsOf(p,firstStage);
-    var ss=subs.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
+    if(fixedSubject&&subs.indexOf(fixedSubject)<0) subs=[fixedSubject].concat(subs);
+    var ss=subs.map(function(x){return '<option'+(x===fixedSubject?' selected':'')+'>'+esc(x)+'</option>'}).join('');
+    var lockG=(list.length<2)?' disabled':'';
+    var lockS=(subs.length<2)?' disabled':'';
     return '<div class="gcard"><h2>طلب جديد</h2>'+
-      '<div class="row2"><div><label for="gStage">الصف</label><select id="gStage">'+gs+'</select></div>'+
-      '<div><label for="gSub">المادة</label><select id="gSub">'+ss+'</select></div></div>'+
+      '<div class="row2"><div><label for="gStage">الصف</label><select id="gStage"'+lockG+'>'+gs+'</select></div>'+
+      '<div><label for="gSub">المادة</label><select id="gSub"'+lockS+'>'+ss+'</select></div></div>'+
       '<label for="gMemo">اسم المذكرة</label><input id="gMemo" placeholder="اكتب اسم المذكرة">'+
       '<label for="gCopies">عدد النسخ</label><input id="gCopies" inputmode="numeric" placeholder="120">'+
       '<label for="gNote">ملاحظات (اختياري)</label><input id="gNote" placeholder="أي تفاصيل للمحل">'+
