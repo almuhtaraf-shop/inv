@@ -203,7 +203,8 @@ var TP_PAGES=[
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function norm(s){return String(s||'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim()}
   function nkey(s){ var t=norm(String(s==null?'':s).split('—')[0]); return t.replace(/^ال/,'') }
-  function deptSubsOf(p,stage,slug){ var d=DEPTS[slug]; if(!d) return []; return subsOf(p,stage).filter(function(x){ var k=nkey(x); return d.m.some(function(mm){return nkey(mm)===k}) }) }
+  function deptSubsOf(p,stage,slug){ if(slug==='all') return subsOf(p,stage); var d=DEPTS[slug]; if(!d) return []; return subsOf(p,stage).filter(function(x){ var k=nkey(x); return d.m.some(function(mm){return nkey(mm)===k}) }) }
+  function deptOfSubject(stage,sub){ for(var sl in DEPTS){ var k=nkey(sub); if(DEPTS[sl].m.some(function(mm){return nkey(mm)===k})) return DEPTS[sl].label } return '' }
   function deptStagesOf(p,slug){ return gradesOf(p).map(function(g){return STAGES[g]}).filter(function(st){return deptSubsOf(p,st,slug).length>0}) }
   function cell(c){ if(!c) return ''; var v=(c.f!==undefined&&c.f!==null&&c.f!=='')?c.f:c.v; return v==null?'':String(v).trim() }
   function num(s){ var n=Number(String(s==null?'':s).replace(/[^\d.]/g,'')); return isFinite(n)?n:0 }
@@ -339,7 +340,7 @@ var TP_PAGES=[
   /* ============ صفحة القسم: جدول صفوف ومواد ============ */
   if(mode==='dept'){
     var dp=pages.filter(function(x){return x.id===q.get('t')})[0];
-    var dk=q.get('d'), dd=DEPTS[dk];
+    var dk=q.get('d'), dd=DEPTS[dk]||(dk==='all'?{label:'كل الأقسام'}:null);
     if(!dp||!dd){wrap.innerHTML='<div class="gcard"><h2>اللينك مش مظبوط</h2></div>';return}
     var dst=deptStagesOf(dp,dk);
     if(!dst.length){wrap.innerHTML='<div class="gcard"><h2>مفيش مواد للقسم ده</h2><div class="gempty">اتصل بالمحل.</div></div>';return}
@@ -381,7 +382,8 @@ var TP_PAGES=[
       Array.prototype.forEach.call(wrap.querySelectorAll('input[data-st]'),function(inp){
         var c=num(inp.value);
         if(!(c>0)) return;
-        items.push({stage:inp.getAttribute('data-st'),subject:inp.getAttribute('data-sb'),copies:c,pages:0,note:'',school:dp.s,memo:dd.label,binding:0});
+        var st0=inp.getAttribute('data-st'), sb0=inp.getAttribute('data-sb');
+        items.push({stage:st0,subject:sb0,copies:c,pages:0,note:'',school:dp.s,memo:(dk==='all'?deptOfSubject(st0,sb0):dd.label),binding:0});
       });
       var msg=document.getElementById('dMsg');
       if(!items.length){ msg.className='gnote'; msg.style.color='#9a3412'; msg.textContent='اكتب عدد في سطر واحد على الأقل.'; return }
